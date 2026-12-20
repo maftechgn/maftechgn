@@ -1,4 +1,4 @@
-# MAF TECH
+# MAF TECH - TECHNOLOGIE • INNOVATION • SOLUTIONS
 
 **Vos problèmes du quotidien, nos solutions numériques.** Conakry, Guinée.
 
