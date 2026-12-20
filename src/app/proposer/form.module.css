@@ -1,0 +1,106 @@
+.form {
+  display: grid;
+  gap: 32px;
+}
+
+@media (min-width: 768px) {
+  .form {
+    width: calc(50% - 16px);
+    margin-left: auto;
+  }
+}
+
+.form label {
+  display: block;
+  font-size: 0.875rem;
+  margin-bottom: 4px;
+}
+
+.form input,
+.form select,
+.form textarea {
+  display: block;
+  width: 100%;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid #8a8a8a;
+  border-radius: 0;
+  padding: 10px 0;
+  font-size: 1rem;
+  caret-color: var(--fg);
+}
+
+.form select option {
+  background: var(--bg);
+}
+
+.form textarea {
+  resize: vertical;
+}
+
+.form input::placeholder {
+  color: var(--fg-2);
+}
+
+.form [aria-invalid="true"] {
+  border-bottom: 2px solid #b3261e;
+}
+
+.error {
+  color: #b3261e;
+  font-size: 0.875rem;
+  margin-top: 6px;
+}
+
+.pair {
+  display: grid;
+  gap: 32px;
+}
+
+@media (min-width: 640px) {
+  .pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.primary,
+.secondary {
+  padding: 14px 20px;
+  border: 1px solid var(--fg);
+  transition: transform 140ms var(--smooth), background-color 200ms, color 200ms;
+}
+
+.primary {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+.primary:active,
+.secondary:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .primary:hover {
+    background: transparent;
+    color: var(--fg);
+  }
+  .secondary:hover {
+    background: var(--fg);
+    color: var(--bg);
+  }
+}
+
+.ready {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line-strong);
+}

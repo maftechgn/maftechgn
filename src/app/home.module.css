@@ -1,0 +1,200 @@
+.hero {
+  position: relative;
+  min-height: max(640px, 100svh);
+  overflow: clip;
+  view-timeline: --hero block;
+}
+
+.flow {
+  position: absolute;
+  inset: 0;
+}
+
+@media (max-width: 767px) {
+  .flow {
+    top: 56%;
+  }
+}
+
+.heroText {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 24px;
+  padding-top: 104px;
+}
+
+@media (min-width: 768px) {
+  .heroText {
+    padding-top: 128px;
+  }
+}
+
+.heroText h1 {
+  max-width: 13.5em;
+  width: min(100%, 11.5em);
+}
+
+.pause {
+  position: absolute;
+  right: var(--margin);
+  bottom: 16px;
+  font-size: 0.8125rem;
+  padding: 8px 12px;
+  background: var(--bg);
+  border: 1px solid var(--line-strong);
+}
+
+@media (max-width: 767px), (prefers-reduced-motion: reduce) {
+  .pause {
+    display: none;
+  }
+}
+
+/* Recul du héros pendant que la suite arrive */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .flow {
+      animation: recede linear both;
+      animation-timeline: --hero;
+      animation-range: exit;
+    }
+  }
+}
+
+@keyframes recede {
+  to {
+    transform: translateY(30%);
+  }
+}
+
+.tall {
+  display: flex;
+  flex-direction: column;
+}
+
+.tall :global(.muted) {
+  margin-top: 24px;
+}
+
+.tall h3 + p {
+  margin-top: 16px !important;
+}
+
+@media (min-width: 768px) {
+  .tall {
+    min-height: 100svh;
+  }
+}
+
+.bottom {
+  margin-top: 96px;
+}
+
+@media (min-width: 768px) {
+  .bottom {
+    margin-top: auto;
+    padding-top: 96px;
+  }
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Les formes s'estompent entre deux sections */
+.backdrop,
+.track {
+  mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent);
+}
+
+.above {
+  position: relative;
+}
+
+.list {
+  margin-top: 64px;
+}
+
+.vortexSection {
+  position: relative;
+}
+
+.track {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.sticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+}
+
+.fill {
+  width: 100%;
+  height: 100%;
+}
+
+.services {
+  margin-top: clamp(64px, 18vh, 192px);
+}
+
+.dark {
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.values {
+  margin-top: clamp(96px, 18vh, 192px);
+}
+
+/* L'icône passe au-dessus du filet */
+.values > li {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.values h3 {
+  border-top: 1px solid var(--line-strong);
+  padding-top: 20px;
+}
+
+.team {
+  margin-top: 64px;
+}
+
+.team li {
+  display: flex;
+  align-items: baseline;
+  gap: 24px;
+  padding-block: 20px;
+  border-top: 1px solid var(--line-strong);
+}
+
+.letter {
+  font-size: clamp(2.5rem, 6vw, 5rem);
+  line-height: 1;
+  width: 1.2em;
+  flex: none;
+}
+
+@media (min-width: 768px) {
+  .team {
+    width: calc(50% - 16px);
+    margin-left: auto;
+  }
+}
+
+.more {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+  padding-block: 16px;
+  margin-top: 16px;
+}

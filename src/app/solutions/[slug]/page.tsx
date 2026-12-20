@@ -1,0 +1,61 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { PageHead, delay } from "@/components/ui";
+import { products } from "@/content/site";
+
+type Props = { params: Promise<{ slug: string }> };
+
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return products.map((p) => ({ slug: p.slug }));
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const p = products.find((x) => x.slug === slug);
+  return p ? { title: p.name, description: p.summary } : {};
+}
+
+export default async function Solution({ params }: Props) {
+  const { slug } = await params;
+  const p = products.find((x) => x.slug === slug);
+  if (!p) notFound();
+
+  return (
+    <>
+      <PageHead label={p.status} title={p.name} intro={p.summary} />
+      <section className="wrap section">
+        <div className="cols cols-2">
+          <div data-reveal="up">
+            <h2 className="headline">Le problème</h2>
+            <p className="muted">{p.problem}</p>
+          </div>
+          <div data-reveal="up" style={delay(100)}>
+            <h2 className="headline">Où nous en sommes</h2>
+            <p className="muted">{p.note}</p>
+          </div>
+        </div>
+      </section>
+      <section className="wrap section">
+        <p className="label">Fonctions</p>
+        <ul className="rows half">
+          {p.features.map((f, i) => (
+            <li key={f} data-reveal="up" style={{ ...delay(i * 50), paddingBlock: 24 }}>
+              {f}
+            </li>
+          ))}
+        </ul>
+        <div className="actions half" style={{ marginTop: 48 }}>
+          <Link href="/contact" className="action">
+            Demander une présentation
+          </Link>
+          <Link href="/solutions" className="action">
+            Toutes les solutions
+          </Link>
+        </div>
+      </section>
+    </>
+  );
+}

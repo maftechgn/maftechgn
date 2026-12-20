@@ -1,16 +1,18 @@
-## Hi there 👋
+# MAF TECH
 
-<!--
-**maftechgn/maftechgn** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
+Des solutions numériques pour les problèmes du quotidien en Guinée. Conakry.
 
-Here are some ideas to get you started:
+Contact : maftechgn@gmail.com
 
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
+## Le site
+
+Next.js, TypeScript, CSS Modules.
+
+```bash
+npm install
+npm run dev
+```
+
+- Textes, produits, services, équipe et contacts : `src/content/site.ts`.
+- Tests : `npm test`. Version de production : `npm run build`.
+- Le formulaire « Proposer un problème » n'enregistre rien : il prépare un message WhatsApp ou e-mail.
