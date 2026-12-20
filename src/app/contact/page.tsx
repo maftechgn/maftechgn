@@ -6,7 +6,7 @@ import { whatsappUrl } from "@/lib/message";
 
 export const metadata: Metadata = {
   title: "Contact",
-  description: "Contacter MAF TECH à Conakry par e-mail ou WhatsApp.",
+  description: "Contactez MAF TECH à Conakry par e-mail ou WhatsApp pour un site web, une application, un dépannage ou un projet de design.",
 };
 
 export default function Contact() {

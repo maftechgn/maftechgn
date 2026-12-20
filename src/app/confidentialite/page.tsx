@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { PageHead } from "@/components/ui";
 import { site } from "@/content/site";
 
-export const metadata: Metadata = { title: "Confidentialité" };
+export const metadata: Metadata = {
+  title: "Confidentialité",
+  description: "Le site de MAF TECH n'a ni compte ni cookie de suivi. Ce qu'il advient de vos messages.",
+};
 
 export default function Privacy() {
   return (

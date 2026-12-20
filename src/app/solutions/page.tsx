@@ -3,8 +3,8 @@ import { PageHead, ProductRows } from "@/components/ui";
 import { products } from "@/content/site";
 
 export const metadata: Metadata = {
-  title: "Solutions",
-  description: "Les solutions numériques construites par MAF TECH et leur état réel.",
+  title: "Nos solutions numériques",
+  description: "MySelf Connect pour réserver un professionnel à Conakry, Pulse Guinée pour gérer un établissement de santé. L'état réel de chaque projet.",
 };
 
 export default function Solutions() {

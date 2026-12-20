@@ -6,7 +6,7 @@ import styles from "./about.module.css";
 
 export const metadata: Metadata = {
   title: "L'équipe",
-  description: "MAF TECH : trois développeurs à Conakry au service des besoins quotidiens en Guinée.",
+  description: "Mohamed Hafi Conté, Alhassana Camara et Aboubacar Fabou Camara : l'équipe de MAF TECH à Conakry, sa vision et son expérience.",
 };
 
 export default function About() {

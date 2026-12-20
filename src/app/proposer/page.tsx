@@ -4,7 +4,7 @@ import { ProblemForm } from "./ProblemForm";
 
 export const metadata: Metadata = {
   title: "Proposer un problème",
-  description: "Racontez à MAF TECH un problème du quotidien en Guinée.",
+  description: "Transport, santé, eau, démarches : racontez à MAF TECH ce qui vous complique la vie en Guinée, par WhatsApp ou par e-mail.",
 };
 
 export default function Proposer() {

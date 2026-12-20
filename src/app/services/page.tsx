@@ -4,8 +4,8 @@ import { PageHead } from "@/components/ui";
 import { services } from "@/content/site";
 
 export const metadata: Metadata = {
-  title: "Services",
-  description: "Développement web et mobile, maintenance informatique, design et infographie à Conakry.",
+  title: "Développement web, mobile et design à Conakry",
+  description: "Sites et applications web, applications Android et iOS, maintenance informatique, logo et infographie : les services de MAF TECH en Guinée.",
 };
 
 export default function Services() {

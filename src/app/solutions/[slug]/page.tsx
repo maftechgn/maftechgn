@@ -15,7 +15,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const p = products.find((x) => x.slug === slug);
-  return p ? { title: p.name, description: p.summary } : {};
+  return p ? { title: p.name, description: `${p.summary} ${p.status} chez MAF TECH, à Conakry.` } : {};
 }
 
 export default async function Solution({ params }: Props) {

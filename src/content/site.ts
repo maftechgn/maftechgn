@@ -2,6 +2,7 @@
 
 export const site = {
   name: "MAF TECH",
+  url: "https://maftechgn.vercel.app",
   city: "Conakry, Guinée",
   email: "maftechgn@gmail.com",
   whatsapp: "+224 624 62 94 77",

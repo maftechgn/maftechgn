@@ -9,9 +9,16 @@ import "./globals.css";
 
 const font = Instrument_Sans({ subsets: ["latin"], variable: "--font" });
 
+// Les pages ne donnent qu'un titre et une description : l'aperçu social les reprend.
 export const metadata: Metadata = {
-  title: { default: `${site.name}, solutions numériques à Conakry`, template: `%s | ${site.name}` },
-  description: site.tagline,
+  metadataBase: new URL(site.url),
+  title: { default: `${site.name} | Solutions numériques à Conakry, Guinée`, template: `%s | ${site.name}` },
+  description:
+    "MAF TECH écoute la population guinéenne et construit des solutions numériques simples : applications, sites web, maintenance et design.",
+  applicationName: site.name,
+  alternates: { canonical: "./" },
+  openGraph: { type: "website", locale: "fr_GN", siteName: site.name, url: "./" },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = { themeColor: "#ffffff" };
