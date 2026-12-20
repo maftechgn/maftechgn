@@ -26,6 +26,19 @@ docs/                   cette documentation et les captures
 | `/proposer` | Raconter un problème |
 | `/contact` | E-mail et WhatsApp |
 | `/mentions-legales`, `/confidentialite` | Informations légales |
+| `/admin` | Proposition de page d'administration (lien dans le pied de page) |
+
+## Page d'administration
+
+`/admin` est une démonstration : tableau des problèmes par étape, tâches, activité, équipe et réglages. Le code est
+dans `src/components/admin/`, les styles dans `src/app/admin/admin.css`.
+
+- Elle n'a **pas de mot de passe** et n'est pas référencée par les moteurs de recherche.
+- Ses données restent dans le navigateur (`localStorage`). Deux personnes ne voient pas les mêmes données.
+- Les problèmes, tâches et avis du départ sont des exemples ; Réglages, Données permet de vider le tableau.
+- Un message reçu du formulaire peut être collé dans « Ajouter un problème » pour remplir les champs.
+
+Avant d'y mettre de vraies données, il faut un serveur, une base de données et une connexion protégée.
 
 ## Modifier le contenu
 

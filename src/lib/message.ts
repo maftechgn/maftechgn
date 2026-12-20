@@ -21,3 +21,24 @@ export function whatsappUrl(phone: string, text: string): string {
 export function mailtoUrl(email: string, subject: string, body: string): string {
   return `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
+
+/** Relit un message préparé par `buildProblemMessage` ; `null` si ce n'en est pas un. */
+export function parseProblemMessage(text: string): Problem | null {
+  const clean = text.replace(/\r/g, "");
+  // [ \t] et non \s : un champ vide ne doit pas avaler la ligne suivante.
+  const line = (label: string) => clean.match(new RegExp(`^${label}[ \\t]*:[ \\t]*(.*)$`, "m"))?.[1].trim() ?? "";
+  const title = line("Problème");
+  if (!title) return null;
+
+  const blocks = clean
+    .slice(clean.search(/^Problème[ \t]*:/m))
+    .split(/\n{2,}/)
+    .slice(1)
+    .map((b) => b.trim())
+    .filter(Boolean);
+  // Le prénom est un dernier bloc court, sur une ligne, après le récit.
+  const last = blocks.at(-1) ?? "";
+  const name = blocks.length > 1 && last.length <= 60 && !last.includes("\n") ? (blocks.pop() as string) : "";
+
+  return { title, sector: line("Secteur"), place: line("Lieu"), details: blocks.join("\n\n"), name };
+}

@@ -18,6 +18,7 @@ export default function Privacy() {
             Le formulaire ne garde rien. Il prépare un message dans WhatsApp ou dans votre messagerie, et c'est vous qui
             décidez de l'envoyer. Les règles de ces services s'appliquent alors.
           </p>
+          <p>La page d'administration, une démonstration, enregistre ses données dans votre navigateur uniquement.</p>
           <p>Pour faire supprimer un message que vous nous avez envoyé, écrivez à {site.email}.</p>
         </div>
       </div>

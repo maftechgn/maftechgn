@@ -47,6 +47,9 @@ export function Footer() {
         <li>
           <Link href="/confidentialite">Confidentialité</Link>
         </li>
+        <li>
+          <Link href="/admin">Administration</Link>
+        </li>
       </ul>
 
       <p className={styles.giant} data-reveal="up" aria-hidden="true">
