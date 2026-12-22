@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Done } from "@/components/Done";
 import { PageHead } from "@/components/ui";
 import { services } from "@/content/site";
 
@@ -29,6 +30,7 @@ export default function Services() {
                       <li key={t}>{t}</li>
                     ))}
                   </ul>
+                  <Done items={s.done} />
                 </div>
               </div>
             </li>

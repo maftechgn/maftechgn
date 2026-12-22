@@ -23,6 +23,7 @@ docs/                   cette documentation et les captures
 | `/solutions`, `/solutions/[slug]` | Les projets |
 | `/services` | Les services |
 | `/a-propos` | L'équipe, la vision, l'expérience |
+| `/equipe/[slug]` | Le profil de chaque membre (contenu dans `team`) |
 | `/proposer` | Raconter un problème |
 | `/contact` | E-mail et WhatsApp |
 | `/mentions-legales`, `/confidentialite` | Informations légales |
@@ -43,7 +44,8 @@ Avant d'y mettre de vraies données, il faut un serveur, une base de données et
 ## Modifier le contenu
 
 Tout est dans `src/content/site.ts` : nom, adresse du site, contacts, produits, services, méthode, engagements,
-équipe et secteurs du formulaire. Ajouter une entrée dans `products` crée sa page `/solutions/<slug>`.
+équipe, secteurs du formulaire et slogans du haut de
+l'accueil (`slogans`, un tableau de lignes par slogan). Ajouter une entrée dans `products` crée sa page `/solutions/<slug>`.
 
 Deux règles : annoncer l'état réel d'un projet (démonstration, adaptation, en service) et ne pas inventer de
 chiffres, de clients ni de témoignages.

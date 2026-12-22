@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PageHead, Words, delay } from "@/components/ui";
+import { Arrow, PageHead, Words, delay } from "@/components/ui";
 import { experience, team } from "@/content/site";
 import styles from "./about.module.css";
 
@@ -21,16 +21,21 @@ export default function About() {
       <section className="wrap section">
         <ul className={styles.people}>
           {team.map((m, i) => (
-            <li key={m.letter} data-reveal="up" style={delay(i * 100)}>
-              <div className={styles.portrait} aria-hidden="true">
-                {m.letter}
-              </div>
-              <h2 className="headline">
-                {m.first}
-                <br />
-                {m.last}
-              </h2>
-              <p className="muted">{m.role}</p>
+            <li key={m.slug} data-reveal="up" style={delay(i * 100)}>
+              <Link href={`/equipe/${m.slug}`}>
+                <div className={styles.portrait} aria-hidden="true">
+                  {m.letter}
+                </div>
+                <h2 className="headline">
+                  {m.first}
+                  <br />
+                  {m.last}
+                </h2>
+                <p className="muted">{m.role}</p>
+                <span className={styles.see}>
+                  Voir le profil <Arrow />
+                </span>
+              </Link>
             </li>
           ))}
         </ul>

@@ -22,3 +22,20 @@
   margin-top: 8px;
   font-size: 0.875rem;
 }
+
+.portrait {
+  transition: font-size 400ms var(--emphasized), background-color 400ms;
+}
+
+.people a:is(:hover, :focus-visible) .portrait {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+.see {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+  font-size: 0.875rem;
+}

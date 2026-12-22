@@ -1,0 +1,301 @@
+/* La largeur en « em » suit la taille du titre. */
+.slogans h1 {
+  font-size: clamp(2.5rem, 1rem + 4.6vw, 5rem);
+  width: min(100%, 11.5em);
+}
+
+/* Sur téléphone, un titre un peu plus petit laisse de la place aux formes. */
+@media (max-width: 767px) {
+  .slogans h1 {
+    font-size: clamp(2.125rem, 0.5rem + 7vw, 2.5rem);
+  }
+  .slogans .controls {
+    margin-top: 8px;
+  }
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Tous les slogans occupent la même case : la hauteur ne saute pas quand ils changent. */
+.stage {
+  display: grid;
+  --base: 340ms;
+}
+
+.stage[data-first] {
+  --base: var(--start, 0ms);
+}
+
+/* L'écran d'ouverture retarde le premier slogan */
+:global(html[data-intro]) .stage,
+:global(html[data-intro]) .dot i[data-first] {
+  --start: 1500ms;
+}
+
+.slide {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+
+.slide[data-state="in"],
+.slide[data-state="out"] {
+  visibility: visible;
+}
+
+.line {
+  display: block;
+}
+
+.word {
+  display: inline-block;
+  vertical-align: top;
+  white-space: nowrap;
+}
+
+.inner,
+.char {
+  display: inline-block;
+}
+
+/* Délais : par ligne, puis par mot (ou par lettre pour le sixième effet). */
+.slide[data-state="in"] :is(.inner, .word, .line) {
+  animation-duration: 750ms;
+  animation-timing-function: var(--emphasized);
+  animation-fill-mode: both;
+  animation-delay: calc(var(--base) + var(--l, 0) * 220ms + var(--w, 0) * 60ms);
+}
+
+.slide[data-state="out"] :is(.inner, .word, .line) {
+  animation-duration: 320ms;
+  animation-timing-function: var(--in-out);
+  animation-fill-mode: both;
+  animation-delay: calc(var(--l, 0) * 50ms + var(--w, 0) * 14ms);
+}
+
+/* 1. Montée : les mots sortent d'un masque */
+.stage[data-fx="rise"] .word {
+  overflow: clip;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+
+.stage[data-fx="rise"] [data-state="in"] .inner {
+  animation-name: rise-in;
+}
+
+.stage[data-fx="rise"] [data-state="out"] .inner {
+  animation-name: rise-out;
+}
+
+@keyframes rise-in {
+  from {
+    translate: 0 115%;
+  }
+}
+
+@keyframes rise-out {
+  to {
+    translate: 0 -115%;
+  }
+}
+
+/* 2. Glissement : de la droite vers la gauche */
+.stage[data-fx="slide"] [data-state="in"] .word {
+  animation-name: slide-in;
+}
+
+.stage[data-fx="slide"] [data-state="out"] .word {
+  animation-name: slide-out;
+}
+
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    translate: 1.4em 0;
+  }
+}
+
+@keyframes slide-out {
+  to {
+    opacity: 0;
+    translate: -1.4em 0;
+  }
+}
+
+/* 3. Bascule en 3D */
+.stage[data-fx="flip"] .word {
+  perspective: 600px;
+}
+
+.stage[data-fx="flip"] [data-state="in"] .inner {
+  transform-origin: 50% 100%;
+  animation-name: flip-in;
+}
+
+.stage[data-fx="flip"] [data-state="out"] .inner {
+  transform-origin: 50% 0;
+  animation-name: flip-out;
+}
+
+@keyframes flip-in {
+  from {
+    opacity: 0;
+    transform: rotateX(-95deg);
+  }
+}
+
+@keyframes flip-out {
+  to {
+    opacity: 0;
+    transform: rotateX(95deg);
+  }
+}
+
+/* 4. Mise au point : le texte sort du flou */
+.stage[data-fx="blur"] [data-state="in"] .inner {
+  animation-name: blur-in;
+}
+
+.stage[data-fx="blur"] [data-state="out"] .inner {
+  animation-name: blur-out;
+}
+
+@keyframes blur-in {
+  from {
+    opacity: 0;
+    filter: blur(16px);
+    scale: 1.25;
+  }
+}
+
+@keyframes blur-out {
+  to {
+    opacity: 0;
+    filter: blur(16px);
+    scale: 0.85;
+  }
+}
+
+/* 5. Volet : le texte se découvre de gauche à droite */
+.stage[data-fx="wipe"] [data-state="in"] .line {
+  animation-name: wipe-in;
+  animation-duration: 900ms;
+}
+
+.stage[data-fx="wipe"] [data-state="out"] .line {
+  animation-name: wipe-out;
+}
+
+@keyframes wipe-in {
+  from {
+    clip-path: inset(-0.2em 100% -0.2em -0.1em);
+    translate: -32px 0;
+  }
+  to {
+    clip-path: inset(-0.2em -0.1em -0.2em -0.1em);
+  }
+}
+
+@keyframes wipe-out {
+  from {
+    clip-path: inset(-0.2em -0.1em -0.2em -0.1em);
+  }
+  to {
+    clip-path: inset(-0.2em -0.1em -0.2em 100%);
+    translate: 32px 0;
+  }
+}
+
+/* 6. Lettres en cascade */
+.stage[data-fx="letters"] [data-state="in"] .char {
+  animation: char-in 500ms var(--emphasized) both;
+  animation-delay: calc(var(--base) + var(--l, 0) * 120ms + var(--c) * 16ms);
+}
+
+.stage[data-fx="letters"] [data-state="out"] .char {
+  animation: char-out 260ms var(--in-out) both;
+  animation-delay: calc(var(--c) * 3ms);
+}
+
+@keyframes char-in {
+  from {
+    opacity: 0;
+    translate: 0 0.55em;
+    rotate: 16deg;
+    scale: 0.5;
+  }
+}
+
+@keyframes char-out {
+  to {
+    opacity: 0;
+    translate: 0 -0.55em;
+    rotate: -12deg;
+  }
+}
+
+/* Repères et pause */
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 20px;
+}
+
+.dot {
+  display: grid;
+  align-items: center;
+  width: 44px;
+  height: 32px;
+}
+
+.dot > span {
+  height: 3px;
+  overflow: hidden;
+  background: var(--line-strong);
+}
+
+.dot i {
+  display: block;
+  height: 100%;
+  background: var(--fg);
+  transform-origin: left;
+  animation: progress 5.5s linear var(--start, 0ms) both;
+}
+
+/* Le bouton « Mettre en pause » du héros arrête aussi les slogans */
+:global(html[data-motion="paused"]) .dot i {
+  animation-play-state: paused;
+}
+
+@keyframes progress {
+  from {
+    scale: 0 1;
+  }
+}
+
+.toggle {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-left: 8px;
+  border: 1px solid var(--line-strong);
+}
+
+/* Mouvement réduit : pas de défilement automatique, les repères changent le slogan. */
+@media (prefers-reduced-motion: reduce) {
+  .slide[data-state="out"] {
+    visibility: hidden;
+  }
+  .toggle {
+    display: none;
+  }
+}

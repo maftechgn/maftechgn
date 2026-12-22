@@ -1,0 +1,29 @@
+.done {
+  margin-top: 24px;
+  font-size: 0.875rem;
+}
+
+.done ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.done a {
+  display: block;
+  padding: 6px 12px;
+  border: 1px solid var(--line-strong);
+  transition: background-color 250ms, color 250ms;
+}
+
+.done a:is(:hover, :focus-visible) {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+.done small {
+  display: block;
+  margin-top: 12px;
+  opacity: 0.7;
+}

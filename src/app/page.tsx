@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { Done } from "@/components/Done";
 import { PauseMotion } from "@/components/PauseMotion";
 import { Shape } from "@/components/Shape";
+import { Slogans } from "@/components/Slogans";
 import { ValueIcon } from "@/components/ValueIcon";
 import { Arrow, ProductRows, Words, delay } from "@/components/ui";
 import { commitments, method, products, services, team } from "@/content/site";
@@ -12,9 +14,7 @@ export default function Home() {
       <section className={styles.hero}>
         <Shape variant="flow" className={styles.flow} />
         <div className={`wrap ${styles.heroText}`}>
-          <h1 className="display-xl rise-words">
-            <Words text="Vos problèmes du quotidien, nos solutions numériques" />
-          </h1>
+          <Slogans />
           <p className="muted rise" style={delay(450)}>
             MAF TECH écoute la population guinéenne et construit des outils simples qui facilitent la vie.
           </p>
@@ -39,6 +39,8 @@ export default function Home() {
             <Words text="Une solution rapide." />
           </h2>
           <p className="muted" data-reveal="up" style={delay(200)}>
+            Notre ambition : que se soigner, se déplacer, faire une démarche ou trouver un professionnel devienne plus
+            simple pour chaque Guinéen. Nous voulons bâtir à Conakry une entreprise numérique qui part des besoins réels.
             Avant d'écrire une ligne de code, nous demandons aux gens ce qui les bloque vraiment.
           </p>
         </div>
@@ -87,6 +89,7 @@ export default function Home() {
               <li key={s.name} data-reveal="up" style={delay((i % 2) * 100)}>
                 <h3 className="headline">{s.name}</h3>
                 <p className="muted">{s.text}</p>
+                <Done items={s.done} />
               </li>
             ))}
           </ul>
@@ -128,13 +131,16 @@ export default function Home() {
         </h2>
         <ul className={styles.team}>
           {team.map((m, i) => (
-            <li key={m.letter} data-reveal="up" style={delay(i * 100)}>
-              <span className={styles.letter} aria-hidden="true">
-                {m.letter}
-              </span>
-              <span className="headline">
-                {m.first} {m.last}
-              </span>
+            <li key={m.slug} data-reveal="up" style={delay(i * 100)}>
+              <Link href={`/equipe/${m.slug}`}>
+                <span className={styles.letter} aria-hidden="true">
+                  {m.letter}
+                </span>
+                <span className="headline">
+                  {m.first} {m.last}
+                </span>
+                <Arrow />
+              </Link>
             </li>
           ))}
         </ul>
