@@ -2,14 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Done } from "@/components/Done";
 import { PageHead } from "@/components/ui";
-import { services } from "@/content/site";
+import { getContent } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Développement web, mobile et design à Conakry",
   description: "Sites et applications web, applications Android et iOS, maintenance informatique, logo et infographie : les services de MAF TECH en Guinée.",
 };
 
-export default function Services() {
+export default async function Services() {
+  const { services } = await getContent();
   return (
     <>
       <PageHead

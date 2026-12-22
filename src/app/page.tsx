@@ -5,10 +5,12 @@ import { Shape } from "@/components/Shape";
 import { Slogans } from "@/components/Slogans";
 import { ValueIcon } from "@/components/ValueIcon";
 import { Arrow, ProductRows, Words, delay } from "@/components/ui";
-import { commitments, method, products, services, team } from "@/content/site";
+import { commitments, method } from "@/content/site";
+import { getContent } from "@/lib/content";
 import styles from "./home.module.css";
 
-export default function Home() {
+export default async function Home() {
+  const { products, services, team } = await getContent();
   return (
     <>
       <section className={styles.hero}>
@@ -62,7 +64,7 @@ export default function Home() {
             <Words text="Ce que nous construisons" />
           </h2>
           <p className="muted" data-reveal="up" style={{ marginTop: 24 }}>
-            Deux projets, avec leur état réel.
+            Nos projets, avec leur état réel.
           </p>
           <div className={`half ${styles.list}`}>
             <ProductRows items={products} />

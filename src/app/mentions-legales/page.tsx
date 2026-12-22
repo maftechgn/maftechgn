@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import { PageHead } from "@/components/ui";
-import { site, team } from "@/content/site";
+import { site } from "@/content/site";
+import { getContent } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Mentions légales",
   description: "Éditeur, contact et hébergeur du site de MAF TECH, à Conakry.",
 };
 
-export default function Legal() {
+export default async function Legal() {
+  const { team } = await getContent();
   return (
     <>
       <PageHead label="Informations" title="Mentions légales" intro="Qui édite ce site." />

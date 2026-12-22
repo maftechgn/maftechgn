@@ -9,6 +9,7 @@ export type SheetRequest =
   | { type: "new-problem" }
   | { type: "new-task"; problemId?: string }
   | { type: "new-activity" }
+  | { type: "task"; id: string }
   | { type: "member"; id: string }
   | { type: "palette" };
 
@@ -21,6 +22,9 @@ export type Api = {
   toggleTheme: (origin?: { x: number; y: number }) => void;
   /** Emplacement des boutons propres à chaque vue, dans la barre du haut. */
   slot: HTMLElement | null;
+  /** Publie le contenu : envoie les changements puis reconstruit le site. */
+  publish: () => Promise<boolean>;
+  signOut: () => void;
 };
 
 export const ApiContext = createContext<Api | null>(null);

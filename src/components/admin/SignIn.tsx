@@ -3,10 +3,52 @@
 import Link from "next/link";
 import { Mark } from "@/components/ui";
 import { useApi } from "./api";
+import type { Status } from "./store";
 import { MEMBERS, STAGES } from "./data";
 import { Avatar, Icon, Ring, at } from "./ui";
 
-/** Choix du profil. Ce n'est pas une connexion : la page n'a pas de mot de passe. */
+const MESSAGES: Record<Exclude<Status, "loading" | "ready">, [string, string]> = {
+  signedout: ["Administration", "Réservée à l'équipe MAF TECH. Connectez-vous avec votre adresse Google."],
+  forbidden: ["Accès refusé", "Cette adresse n'est pas celle d'un administrateur."],
+  error: ["Connexion impossible", "La base ne répond pas. Réessayez dans un instant."],
+};
+
+/** Écran d'entrée quand la base est branchée. */
+export function Gate({ status, signIn, signOut }: { status: Status; signIn: () => void; signOut: () => void }) {
+  if (status === "loading" || status === "ready") return <div className="adm adm--loading" aria-busy="true" />;
+  const [title, text] = MESSAGES[status];
+  return (
+    <div className="adm" data-theme="light">
+      <div className="a-gate">
+        <p className="a-logo">
+          <Mark size={22} /> MAF TECH
+        </p>
+        <h1>{title}</h1>
+        <p className="a-muted">{text}</p>
+        {status === "signedout" && (
+          <button type="button" className="a-btn" onClick={signIn}>
+            Se connecter avec Google
+          </button>
+        )}
+        {status === "error" && (
+          <button type="button" className="a-btn" onClick={() => location.reload()}>
+            Réessayer
+          </button>
+        )}
+        {status !== "signedout" && (
+          <button type="button" className="a-btn a-btn--ghost" onClick={signOut}>
+            Changer de compte
+          </button>
+        )}
+        <Link className="a-link" href="/">
+          Retour au site
+        </Link>
+      </div>
+    </div>
+  );
+}
+
+/** Démonstration seulement : choix du profil, sans mot de passe. */
 export function SignIn() {
   const { state, update, go } = useApi();
   const online = state.problems.filter((p) => p.stage === "ligne").length;

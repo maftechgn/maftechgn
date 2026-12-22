@@ -1,4 +1,5 @@
-// Données de la page d'administration. Tout reste dans le navigateur (localStorage).
+// Modèle de la page d'administration et calculs sans effet de bord.
+// Les données viennent de Supabase (voir store.ts), ou du navigateur en mode démonstration.
 
 export const STAGES = ["recu", "etude", "construction", "ligne"] as const;
 export type Stage = (typeof STAGES)[number];
@@ -17,13 +18,21 @@ export const KINDS = {
 } as const;
 export type Kind = keyof typeof KINDS;
 
-export const MEMBERS = [
-  { id: "mohamed", name: "Mohamed Hafi Conté", first: "Mohamed", initials: "MC", role: "Cofondateur" },
-  { id: "alhassana", name: "Alhassana Camara", first: "Alhassana", initials: "AC", role: "Cofondateur, développeur full stack et mobile" },
-  { id: "aboubacar", name: "Aboubacar Fabou Camara", first: "Aboubacar", initials: "AF", role: "Cofondateur" },
+export type Member = { id: string; name: string; first: string; initials: string; role: string; position: number };
+
+/** Membres de l'équipe. Remplacés par ceux de la base au chargement. */
+export let MEMBERS: Member[] = [
+  { id: "mohamed", name: "Mohamed Hafi Conté", first: "Mohamed", initials: "MC", role: "Cofondateur", position: 0 },
+  { id: "alhassana", name: "Alhassana Camara", first: "Alhassana", initials: "AC", role: "Cofondateur, développeur full stack et mobile", position: 1 },
+  { id: "aboubacar", name: "Aboubacar Fabou Camara", first: "Aboubacar", initials: "AF", role: "Cofondateur", position: 2 },
 ];
 
-export const member = (id: string) => MEMBERS.find((m) => m.id === id) ?? MEMBERS[0];
+export function setMembers(list: Member[]) {
+  if (list.length) MEMBERS = list;
+}
+
+const NOBODY: Member = { id: "", name: "Personne", first: "Personne", initials: "–", role: "", position: 0 };
+export const member = (id: string) => MEMBERS.find((m) => m.id === id) ?? NOBODY;
 
 export type Problem = {
   id: string;
@@ -37,9 +46,13 @@ export type Problem = {
   due: string;
   owner: string;
   project: string;
-  notes: string[];
+  position: number;
+  source: "equipe" | "site";
   createdAt: string;
 };
+
+export const STATUSES = { todo: "À faire", doing: "En cours", blocked: "Bloquée", done: "Terminée" } as const;
+export type Status = keyof typeof STATUSES;
 
 export type Task = {
   id: string;
@@ -50,6 +63,35 @@ export type Task = {
   priority: Priority;
   due: string;
   doneAt: string;
+  description: string;
+  status: Status;
+  milestoneId: string;
+};
+
+export const PROJECT_STATUSES = { idee: "Idée", actif: "Actif", pause: "En pause", termine: "Terminé" } as const;
+export type ProjectStatus = keyof typeof PROJECT_STATUSES;
+export type Project = { id: string; name: string; goal: string; status: ProjectStatus; owner: string; start: string; due: string; position: number };
+export type Milestone = { id: string; project: string; title: string; due: string; doneAt: string };
+
+export const EVENT_KINDS = { reunion: "Réunion", appel: "Appel", visite: "Visite", autre: "Autre" } as const;
+export type EventKind = keyof typeof EVENT_KINDS;
+export type Planned = { id: string; title: string; kind: EventKind; day: string; hour: string; owner: string; project: string; doneAt: string };
+
+export const IDEA_STATUSES = { nouvelle: "Nouvelle", retenue: "Retenue", ecartee: "Écartée" } as const;
+export type IdeaStatus = keyof typeof IDEA_STATUSES;
+export type Idea = { id: string; title: string; details: string; author: string; status: IdeaStatus; project: string; createdAt: string };
+export type Vote = { id: string; idea: string; member: string };
+export type Comment = { id: string; problemId: string; taskId: string; author: string; body: string; createdAt: string };
+
+export const CONTENT_KINDS = { solution: "Solutions", service: "Services", member: "Profils publics" } as const;
+export type ContentKind = keyof typeof CONTENT_KINDS;
+export type Content = {
+  id: string;
+  kind: ContentKind;
+  slug: string;
+  position: number;
+  draft: Record<string, unknown>;
+  published: Record<string, unknown> | null;
 };
 
 export type Activity = { id: string; kind: Kind; text: string; member: string; problemId: string; at: string };
@@ -68,9 +110,19 @@ export type State = {
   tasks: Task[];
   activity: Activity[];
   settings: Settings;
+  members: Member[];
+  projects: Project[];
+  milestones: Milestone[];
+  events: Planned[];
+  ideas: Idea[];
+  votes: Vote[];
+  comments: Comment[];
+  content: Content[];
 };
 
-export const uid = () => Math.random().toString(36).slice(2, 9);
+export const uid = () => crypto.randomUUID();
+
+export const stamp = () => `${day()}T${new Date().toTimeString().slice(0, 5)}`;
 
 /** Date locale au format AAAA-MM-JJ, décalée de `offset` jours. */
 export function day(offset = 0, from = new Date()): string {
@@ -129,17 +181,71 @@ export function moveProblem(list: Problem[], id: string, stage: Stage, beforeId 
 
 /** Ajoute une ligne au journal, en tête. */
 export function logged(s: State, kind: Kind, text: string, problemId = "", by = s.settings.me): State {
-  const entry = { id: uid(), kind, text, member: by, problemId, at: `${day()}T${new Date().toTimeString().slice(0, 5)}` };
+  const entry = { id: uid(), kind, text, member: by, problemId, at: stamp() };
   return { ...s, activity: [entry, ...s.activity] };
 }
 
-/** Coche ou décoche une tâche, et le note dans le journal. */
-export function toggleTask(s: State, id: string): State {
+/** Change l'état d'une tâche, et note sa fin dans le journal. */
+export function setStatus(s: State, id: string, status: Status): State {
   const task = s.tasks.find((t) => t.id === id);
-  if (!task) return s;
-  const doneAt = task.doneAt ? "" : `${day()}T${new Date().toTimeString().slice(0, 5)}`;
-  const next = { ...s, tasks: s.tasks.map((t) => (t.id === id ? { ...t, doneAt } : t)) };
+  if (!task || task.status === status) return s;
+  const doneAt = status === "done" ? stamp() : "";
+  const next = { ...s, tasks: s.tasks.map((t) => (t.id === id ? { ...t, status, doneAt } : t)) };
   return doneAt ? logged(next, "tache", `Tâche terminée : ${task.title}.`, task.problemId) : next;
+}
+
+/** Coche ou décoche une tâche. */
+export const toggleTask = (s: State, id: string): State =>
+  setStatus(s, id, s.tasks.find((t) => t.id === id)?.doneAt ? "todo" : "done");
+
+/** Supprime un élément et rend de quoi le remettre, sans toucher au travail fait entre-temps. */
+export function removal<K extends "tasks" | "problems" | "events" | "ideas" | "milestones" | "projects" | "content">(
+  s: State,
+  key: K,
+  id: string,
+): { next: State; restore: (s: State) => State } {
+  const gone = <T extends { id: string }>(list: T[], test: (x: T) => boolean) => ({
+    kept: list.filter((x) => !test(x)),
+    lost: list.filter(test),
+  });
+  const item = gone(s[key] as { id: string }[], (x) => x.id === id);
+  let next = { ...s, [key]: item.kept } as State;
+  const back: ((s: State) => State)[] = [(n) => ({ ...n, [key]: [...n[key], ...item.lost] }) as State];
+
+  // Ce que la base supprime ou délie en même temps que l'élément.
+  const drop = <L extends "comments" | "votes" | "milestones">(list: L, test: (x: State[L][number]) => boolean) => {
+    const { kept, lost } = gone(next[list] as State[L][number][], test);
+    next = { ...next, [list]: kept };
+    back.push((n) => ({ ...n, [list]: [...n[list], ...lost] }));
+  };
+  const unlink = <L extends "tasks" | "problems" | "events" | "ideas">(list: L, field: keyof State[L][number]) => {
+    const ids = new Set(next[list].filter((x) => (x as State[L][number])[field] === id).map((x) => x.id));
+    const patch = (n: State, value: string) =>
+      ({ ...n, [list]: n[list].map((x) => (ids.has(x.id) ? { ...x, [field]: value } : x)) }) as State;
+    next = patch(next, "");
+    back.push((n) => patch(n, id));
+  };
+
+  if (key === "tasks") drop("comments", (c) => c.taskId === id);
+  if (key === "problems") {
+    drop("comments", (c) => c.problemId === id);
+    unlink("tasks", "problemId");
+  }
+  if (key === "ideas") drop("votes", (v) => v.idea === id);
+  if (key === "milestones") unlink("tasks", "milestoneId");
+  if (key === "projects") {
+    const steps = new Set(next.milestones.filter((m) => m.project === id).map((m) => m.id));
+    const linked = next.tasks.filter((t) => steps.has(t.milestoneId)).map((t) => [t.id, t.milestoneId] as const);
+    const relink = new Map(linked);
+    next = { ...next, tasks: next.tasks.map((t) => (relink.has(t.id) ? { ...t, milestoneId: "" } : t)) };
+    back.push((n) => ({ ...n, tasks: n.tasks.map((t) => (relink.has(t.id) ? { ...t, milestoneId: relink.get(t.id)! } : t)) }));
+    drop("milestones", (m) => m.project === id);
+    unlink("tasks", "project");
+    unlink("problems", "project");
+    unlink("events", "project");
+    unlink("ideas", "project");
+  }
+  return { next, restore: (n) => back.reduce((acc, fn) => fn(acc), n) };
 }
 
 // ---------------------------------------------------------------------------
@@ -189,8 +295,19 @@ const TASKS: [string, number, string, Priority, number | null, boolean][] = [
   ["Répondre au premier message du formulaire", 0, "mohamed", "moyenne", -1, true],
 ];
 
-export function emptyState(settings: Settings): State {
-  return { demo: false, problems: [], tasks: [], activity: [], settings };
+export const DEFAULT_SETTINGS: Settings = {
+  theme: "light",
+  density: "comfortable",
+  me: "alhassana",
+  space: "MAF TECH",
+  stageNames: { recu: "Reçus", etude: "À l'étude", construction: "En construction", ligne: "En ligne" },
+};
+
+export function emptyState(settings: Settings = DEFAULT_SETTINGS): State {
+  return {
+    demo: false, problems: [], tasks: [], activity: [], settings,
+    members: MEMBERS, projects: [], milestones: [], events: [], ideas: [], votes: [], comments: [], content: [],
+  };
 }
 
 export function seedState(now = new Date()): State {
@@ -208,7 +325,8 @@ export function seedState(now = new Date()): State {
       due: due === null ? "" : day(due, now),
       owner: MEMBERS[i % 3].id,
       project,
-      notes: i % 3 === 0 ? ["Exemple de note : à rappeler cette semaine."] : [],
+      position: i,
+      source: "equipe" as const,
       createdAt: at(ago, 9),
     }),
   );
@@ -221,6 +339,9 @@ export function seedState(now = new Date()): State {
     priority,
     due: due === null ? "" : day(due, now),
     doneAt: done ? at(1, 16) : "",
+    description: "",
+    status: done ? ("done" as const) : ("todo" as const),
+    milestoneId: "",
   }));
   const activity: Activity[] = (
     [
@@ -241,27 +362,34 @@ export function seedState(now = new Date()): State {
     problemId: problems[p].id,
     at: at(ago, hour),
   }));
+  const project = (id: string, name: string, goal: string, position: number): Project => ({
+    id, name, goal, status: "actif", owner: "alhassana", start: day(-60, now), due: day(60, now), position,
+  });
   return {
+    ...emptyState(),
     demo: true,
     problems,
     tasks,
     activity,
-    settings: {
-      theme: "light",
-      density: "comfortable",
-      me: "alhassana",
-      space: "MAF TECH",
-      stageNames: { recu: "Reçus", etude: "À l'étude", construction: "En construction", ligne: "En ligne" },
-    },
+    projects: [
+      project("myself-connect", "MySelf Connect", "Trouver un professionnel à Conakry et réserver son service.", 0),
+      project("pulse-guinee", "Pulse Guinée", "Gérer un hôpital, un centre de santé ou une clinique.", 1),
+    ],
+    comments: [
+      { id: "c0", problemId: "p0", taskId: "", author: "mohamed", body: "Exemple de note : à rappeler cette semaine.", createdAt: at(0, 10) },
+    ],
   };
 }
 
-const KEY = "maf-admin:v1";
+// ---------------------------------------------------------------------------
+// Démonstration : sans base branchée, tout reste dans ce navigateur.
+
+const KEY = "maf-admin:v2";
 
 export function load(): State {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? "null");
-    if (Array.isArray(saved?.problems) && Array.isArray(saved?.tasks) && saved.settings?.stageNames) return saved;
+    if (Array.isArray(saved?.problems) && Array.isArray(saved?.projects) && saved.settings?.stageNames) return saved;
   } catch {}
   return seedState();
 }

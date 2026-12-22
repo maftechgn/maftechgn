@@ -2,24 +2,24 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHead, delay } from "@/components/ui";
-import { products, services } from "@/content/site";
+import { getContent } from "@/lib/content";
 
 type Props = { params: Promise<{ slug: string }> };
 
-export const dynamicParams = false;
-
-export function generateStaticParams() {
-  return products.map((p) => ({ slug: p.slug }));
+// Une solution publiée depuis l'administration a sa page sans redéploiement.
+export async function generateStaticParams() {
+  return (await getContent()).products.map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const p = products.find((x) => x.slug === slug);
+  const p = (await getContent()).products.find((x) => x.slug === slug);
   return p ? { title: p.name, description: `${p.summary} ${p.status} chez MAF TECH, à Conakry.` } : {};
 }
 
 export default async function Solution({ params }: Props) {
   const { slug } = await params;
+  const { products, services } = await getContent();
   const p = products.find((x) => x.slug === slug);
   if (!p) notFound();
 

@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import { PageHead, ProductRows } from "@/components/ui";
-import { products } from "@/content/site";
+import { getContent } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Nos solutions numériques",
   description: "MySelf Connect pour réserver un professionnel à Conakry, Pulse Guinée pour gérer un établissement de santé. L'état réel de chaque projet.",
 };
 
-export default function Solutions() {
+export default async function Solutions() {
+  const { products } = await getContent();
   return (
     <>
       <PageHead

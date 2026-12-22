@@ -7,7 +7,7 @@ const font = Hanken_Grotesk({ subsets: ["latin"], variable: "--a-font" });
 
 export const metadata: Metadata = {
   title: "Administration",
-  description: "Proposition de page d'administration de MAF TECH, avec des données d'exemple.",
+  description: "Suivi des projets et du contenu de MAF TECH, réservé à l'équipe.",
   robots: { index: false, follow: false },
 };
 

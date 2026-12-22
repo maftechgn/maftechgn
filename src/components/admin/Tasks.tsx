@@ -5,6 +5,7 @@ import { TopActions, useApi } from "./api";
 import {
   MEMBERS,
   PRIORITIES,
+  STATUSES,
   day,
   dueState,
   formatDay,
@@ -12,8 +13,10 @@ import {
   toggleTask,
   uid,
   type Priority,
+  type Status,
   type Task,
 } from "./data";
+import { useRemove } from "./modules/shared";
 import { Avatar, Count, Empty, Icon, Ring, at, useEntering, useFlip, type IconName } from "./ui";
 
 const GROUPS = [
@@ -25,12 +28,9 @@ const GROUPS = [
 ];
 
 export function TaskRows({ tasks, entering }: { tasks: Task[]; entering: boolean }) {
-  const { state, update, open, toast } = useApi();
-
-  const remove = (task: Task) => {
-    update((s) => ({ ...s, tasks: s.tasks.filter((t) => t.id !== task.id) }));
-    toast("Tâche supprimée.", () => update((s) => ({ ...s, tasks: [...s.tasks, task] })));
-  };
+  const { state, update, open } = useApi();
+  const removeItem = useRemove();
+  const remove = (task: Task) => removeItem("tasks", task.id, "Tâche supprimée.");
 
   return (
     <ul className="a-tasks">
@@ -54,7 +54,10 @@ export function TaskRows({ tasks, entering }: { tasks: Task[]; entering: boolean
             >
               <Icon name="check" size={12} />
             </button>
-            <span className="a-tasks__title">{t.title}</span>
+            <button type="button" className="a-tasks__title a-link" onClick={() => open({ type: "task", id: t.id })}>
+              {t.title}
+              {(t.status === "doing" || t.status === "blocked") && <span className="a-tag">{STATUSES[t.status]}</span>}
+            </button>
             {problem && (
               <button type="button" className="a-tag" onClick={() => open({ type: "problem", id: problem.id })}>
                 {problem.title}
@@ -124,12 +127,20 @@ export function Tasks() {
       priority: String(data.get("priority")) as Priority,
       due: day(),
       doneAt: "",
+      description: "",
+      status: "todo",
+      milestoneId: "",
     };
     update((s) => ({ ...s, tasks: [...s.tasks, task] }));
     (form.elements.namedItem("title") as HTMLInputElement).value = "";
   };
 
-  const groups = GROUPS.map((g) => ({ ...g, tasks: found.filter(g.has) })).filter((g) => g.tasks.length);
+  // En liste, les tâches sont rangées par échéance ; en colonnes, par état.
+  const groups = (
+    view === "list"
+      ? GROUPS.map((g) => ({ ...g, tasks: found.filter(g.has) }))
+      : (Object.keys(STATUSES) as Status[]).map((k) => ({ id: k, label: STATUSES[k], tasks: found.filter((t) => t.status === k) }))
+  ).filter((g) => g.tasks.length);
 
   return (
     <>

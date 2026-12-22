@@ -1,10 +1,12 @@
 import Link from "next/link";
-import { nav, products, site } from "@/content/site";
+import { nav, site } from "@/content/site";
+import { getContent } from "@/lib/content";
 import { whatsappUrl } from "@/lib/message";
 import { Mark } from "./ui";
 import styles from "./Footer.module.css";
 
-export function Footer() {
+export async function Footer() {
+  const { products } = await getContent();
   return (
     <footer className={`wrap ${styles.footer}`}>
       <div className={styles.top}>

@@ -1,11 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { products } from "@/content/site";
-import { TopActions, useApi } from "./api";
-import { MEMBERS, STAGES, emptyState, seedState, type Settings as Prefs } from "./data";
+import { configured } from "@/lib/supabase";
+import { useApi } from "./api";
+import { submitted } from "./modules/shared";
+import { MEMBERS, STAGES, emptyState, seedState, uid, type Settings as Prefs } from "./data";
 import { TaskRows } from "./Tasks";
-import { Avatar, Count, Empty, Icon, Meter, Ring, at, useEntering, type IconName } from "./ui";
+import { Avatar, Count, Empty, Icon, Ring, at, type IconName } from "./ui";
 
 function useMemberStats(id: string) {
   const { state } = useApi();
@@ -57,7 +58,17 @@ function MemberCard({ id, i }: { id: string; i: number }) {
 }
 
 export function Team() {
-  const { state } = useApi();
+  const { state, update, toast } = useApi();
+  const addMember = submitted("name", (get) => {
+    const name = get("name");
+    const words = name.split(/\s+/);
+    const initials = words.map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+    update((s) => ({
+      ...s,
+      members: [...s.members, { id: uid(), name, first: words[0], initials, role: get("role"), position: s.members.length }],
+    }));
+    toast("Personne ajoutée.");
+  });
   const figures = [
     ["Membres", MEMBERS.length],
     ["Tâches en cours", state.tasks.filter((t) => !t.doneAt).length],
@@ -91,6 +102,22 @@ export function Team() {
           <MemberCard key={m.id} id={m.id} i={i} />
         ))}
       </div>
+      <div className="a-page">
+        <form className="a-panel a-inline" onSubmit={addMember}>
+          <label className="a-field a-field--wide">
+            Ajouter une personne à qui confier des tâches
+            <input className="a-input" name="name" maxLength={80} placeholder="Prénom et nom" />
+          </label>
+          <label className="a-field a-field--wide">
+            Rôle
+            <input className="a-input" name="role" maxLength={80} />
+          </label>
+          <button type="submit" className="a-btn a-btn--ghost">
+            Ajouter
+          </button>
+          <p className="a-muted">Cela ne lui donne pas accès à l'administration. Les profils du site se modifient dans « Site public ».</p>
+        </form>
+      </div>
     </>
   );
 }
@@ -118,72 +145,8 @@ export function MemberProfile({ id }: { id: string }) {
   );
 }
 
-export function Project({ slug }: { slug: string }) {
-  const { state, open } = useApi();
-  const entering = useEntering();
-  const product = products.find((p) => p.slug === slug) ?? products[0];
-  const problems = state.problems.filter((p) => p.project === product.slug);
-  const tasks = state.tasks.filter((t) => t.project === product.slug);
-  const done = tasks.filter((t) => t.doneAt).length;
-
-  return (
-    <>
-      <TopActions>
-        <a className="a-tbtn" href={`/solutions/${product.slug}`}>
-          <Icon name="arrow" /> <span>Page publique</span>
-        </a>
-      </TopActions>
-      <div className="a-band">
-        <p className="a-eyebrow a-in" style={at(0)}>
-          Projet · {product.status}
-        </p>
-        <h1 tabIndex={-1} className="a-in" style={at(1)}>
-          {product.name}
-        </h1>
-        <p className="a-in" style={at(2)}>
-          {product.summary}
-        </p>
-        <div className="a-progress a-in" style={at(3)}>
-          <span>
-            {done} tâches terminées sur {tasks.length}
-          </span>
-          <Meter value={tasks.length ? done / tasks.length : 0} />
-        </div>
-      </div>
-      <div className="a-split">
-        <section className="a-panel a-in" style={at(4)}>
-          <header>
-            <h2>Tâches du projet</h2>
-            <small>{tasks.length}</small>
-          </header>
-          <TaskRows tasks={tasks} entering={entering} />
-          {!tasks.length && <Empty title="Aucune tâche liée." />}
-        </section>
-        <aside>
-          <section className="a-panel a-in" style={at(5)}>
-            <header>
-              <h2>Problèmes liés</h2>
-              <small>{problems.length}</small>
-            </header>
-            <ul className="a-mini">
-              {problems.map((p) => (
-                <li key={p.id}>
-                  <button type="button" className="a-link" onClick={() => open({ type: "problem", id: p.id })}>
-                    {p.title}
-                  </button>
-                  <span className="a-meta">{state.settings.stageNames[p.stage]}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        </aside>
-      </div>
-    </>
-  );
-}
-
 const TABS: { id: string; label: string; hint: string; icon: IconName }[] = [
-  { id: "profil", label: "Profil", hint: "Qui utilise la page", icon: "user" },
+  { id: "profil", label: "Mon compte", hint: "Qui utilise la page", icon: "user" },
   { id: "espace", label: "Espace", hint: "Nom affiché", icon: "home" },
   { id: "etapes", label: "Étapes", hint: "Noms des colonnes", icon: "board" },
   { id: "apparence", label: "Apparence", hint: "Thème et densité", icon: "moon" },
@@ -197,7 +160,7 @@ export function exportJson(data: unknown, name: string) {
 }
 
 export function Settings({ tab }: { tab: string }) {
-  const { state, update, go, toast, toggleTheme } = useApi();
+  const { state, update, go, toast, toggleTheme, signOut } = useApi();
   const prefs = state.settings;
   const current = TABS.find((t) => t.id === tab) ?? TABS[0];
   const [confirming, setConfirming] = useState(false);
@@ -240,7 +203,19 @@ export function Settings({ tab }: { tab: string }) {
             <h2>{current.label}</h2>
           </header>
 
-          {current.id === "profil" && (
+          {current.id === "profil" && configured && (
+            <>
+              <div className="a-row">
+                <Avatar id={prefs.me} />
+                <strong>{MEMBERS.find((m) => m.id === prefs.me)?.name}</strong>
+              </div>
+              <button type="button" className="a-btn a-btn--ghost" onClick={signOut}>
+                Se déconnecter
+              </button>
+            </>
+          )}
+
+          {current.id === "profil" && !configured && (
             <fieldset className="a-people">
               <legend>Qui utilise cette page ?</legend>
               {MEMBERS.map((m) => (
@@ -312,13 +287,16 @@ export function Settings({ tab }: { tab: string }) {
           {current.id === "donnees" && (
             <>
               <p className="a-muted">
-                Tout est enregistré dans ce navigateur seulement. Rien n'est envoyé à un serveur, et vos deux associés ne
-                voient pas vos changements.
+                {configured
+                  ? "Les données sont enregistrées dans la base et partagées par l'équipe."
+                  : "Démonstration : tout reste dans ce navigateur. Rien n'est envoyé à un serveur."}
               </p>
               <div className="a-row">
                 <button type="button" className="a-btn" onClick={() => exportJson(state, "maf-tech-administration.json")}>
                   <Icon name="download" size={16} /> Télécharger une copie
                 </button>
+                {!configured && (
+                  <>
                 <button type="button" className="a-btn a-btn--ghost" onClick={() => replace(seedState(), "Exemples restaurés.")}>
                   Restaurer les exemples
                 </button>
@@ -334,6 +312,8 @@ export function Settings({ tab }: { tab: string }) {
                   <button type="button" className="a-btn a-btn--ghost" onClick={() => setConfirming(true)}>
                     Vider le tableau
                   </button>
+                )}
+                  </>
                 )}
               </div>
             </>

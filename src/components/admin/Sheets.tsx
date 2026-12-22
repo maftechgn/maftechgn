@@ -1,12 +1,16 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { products, sectors } from "@/content/site";
+import { sectors } from "@/content/site";
 import { parseProblemMessage } from "@/lib/message";
 import { useApi, type SheetRequest } from "./api";
-import { KINDS, MEMBERS, PRIORITIES, STAGES, day, logged, member, uid, type Kind, type Priority, type Problem, type Stage } from "./data";
+import { KINDS, MEMBERS, PRIORITIES, STAGES, day, logged, member, removal, stamp, uid, type Kind, type Priority, type Problem, type Stage } from "./data";
+import { Comments } from "./Comments";
+import { MODULES } from "./modules";
+import { ProjectOptions } from "./modules/shared";
 import { MemberProfile } from "./Pages";
 import { TaskRows } from "./Tasks";
+import { TaskSheet } from "./TaskSheet";
 import { Icon, Sheet, SheetHead, at, type IconName } from "./ui";
 
 const Members = () =>
@@ -61,8 +65,9 @@ function NewProblem({ close }: { close: () => void }) {
       due: value(form, "due"),
       owner: value(form, "owner"),
       project: value(form, "project"),
-      notes: [],
-      createdAt: `${day()}T${new Date().toTimeString().slice(0, 5)}`,
+      position: 0,
+      source: "equipe",
+      createdAt: stamp(),
     };
     update((s) => logged({ ...s, problems: [problem, ...s.problems] }, "nouveau", `Nouveau problème : ${problem.title}.`, problem.id));
     toast("Problème ajouté dans la première colonne.");
@@ -123,12 +128,7 @@ function NewProblem({ close }: { close: () => void }) {
           <label className="a-field">
             Projet
             <select className="a-input" name="project">
-              <option value="">Aucun</option>
-              {products.map((p) => (
-                <option key={p.slug} value={p.slug}>
-                  {p.name}
-                </option>
-              ))}
+              <ProjectOptions />
             </select>
           </label>
         </div>
@@ -147,7 +147,6 @@ function NewProblem({ close }: { close: () => void }) {
 
 function ProblemSheet({ id, close }: { id: string; close: () => void }) {
   const { state, update, toast } = useApi();
-  const [note, setNote] = useState("");
   const [task, setTask] = useState("");
   const problem = state.problems.find((p) => p.id === id);
   if (!problem) return null;
@@ -166,24 +165,10 @@ function ProblemSheet({ id, close }: { id: string; close: () => void }) {
     );
 
   const remove = () => {
-    const before = state;
-    update((s) => ({ ...s, problems: s.problems.filter((p) => p.id !== id) }));
-    toast("Problème supprimé.", () => update((s) => ({ ...s, problems: before.problems })));
+    const { restore } = removal(state, "problems", id);
+    update((s) => removal(s, "problems", id).next);
+    toast("Problème supprimé.", () => update(restore));
     close();
-  };
-
-  const addNote = (e: FormEvent) => {
-    e.preventDefault();
-    if (!note.trim()) return;
-    update((s) =>
-      logged(
-        { ...s, problems: s.problems.map((p) => (p.id === id ? { ...p, notes: [...p.notes, note.trim()] } : p)) },
-        "note",
-        note.trim(),
-        id,
-      ),
-    );
-    setNote("");
   };
 
   const addTask = (e: FormEvent) => {
@@ -202,6 +187,9 @@ function ProblemSheet({ id, close }: { id: string; close: () => void }) {
           priority: "moyenne",
           due: problem.due,
           doneAt: "",
+          description: "",
+          status: "todo",
+          milestoneId: "",
         },
       ],
     }));
@@ -263,12 +251,7 @@ function ProblemSheet({ id, close }: { id: string; close: () => void }) {
           <label className="a-field">
             Projet
             <select className="a-input" value={problem.project} onChange={(e) => set({ project: e.target.value })}>
-              <option value="">Aucun</option>
-              {products.map((p) => (
-                <option key={p.slug} value={p.slug}>
-                  {p.name}
-                </option>
-              ))}
+              <ProjectOptions />
             </select>
           </label>
         </div>
@@ -282,18 +265,7 @@ function ProblemSheet({ id, close }: { id: string; close: () => void }) {
           </button>
         </form>
 
-        <h3>Notes</h3>
-        <ul className="a-notes">
-          {problem.notes.map((n, i) => (
-            <li key={i}>{n}</li>
-          ))}
-        </ul>
-        <form className="a-row" onSubmit={addNote}>
-          <input className="a-input" aria-label="Nouvelle note" placeholder="Ajouter une note…" value={note} onChange={(e) => setNote(e.target.value)} />
-          <button type="submit" className="a-btn a-btn--ghost">
-            Noter
-          </button>
-        </form>
+        <Comments problemId={id} />
       </div>
       <footer className="a-sheet__foot">
         <button type="button" className="a-btn a-btn--ghost a-btn--warn" onClick={remove}>
@@ -328,6 +300,9 @@ function NewTask({ problemId = "", close }: { problemId?: string; close: () => v
           priority: value(form, "priority") as Priority,
           due: value(form, "due"),
           doneAt: "",
+          description: "",
+          status: "todo",
+          milestoneId: "",
         },
       ],
     }));
@@ -446,13 +421,8 @@ function Palette({ close }: { close: () => void }) {
   const page = (label: string, path: string, icon: IconName): Command => ({ group: "Pages", label, icon, run: then(() => go(path)) });
 
   const commands: Command[] = [
-    page("Tableau de bord", "tableau", "home"),
-    page("Tâches", "taches", "tasks"),
-    page("Activité", "activite", "activity"),
-    page("Problèmes", "problemes", "board"),
-    page("Équipe", "equipe", "team"),
-    page("Réglages", "reglages", "settings"),
-    ...products.map((p) => page(p.name, `projets/${p.slug}`, "project")),
+    ...MODULES.map((m) => page(m.label, m.id, m.icon)),
+    ...state.projects.map((p) => page(p.name, `projets/${p.id}`, "project")),
     { group: "Actions", label: "Ajouter un problème", icon: "plus", run: then(() => open({ type: "new-problem" })) },
     { group: "Actions", label: "Nouvelle tâche", icon: "plus", run: then(() => open({ type: "new-task" })) },
     { group: "Actions", label: "Changer de thème", icon: "moon", run: then(() => toggleTheme()) },
@@ -522,13 +492,14 @@ function Palette({ close }: { close: () => void }) {
 }
 
 export function Sheets({ request, onClose }: { request: SheetRequest; onClose: () => void }) {
-  const kind = request.type === "problem" || request.type === "member" ? "drawer" : request.type === "palette" ? "palette" : "modal";
+  const kind = ["problem", "member", "task"].includes(request.type) ? "drawer" : request.type === "palette" ? "palette" : "modal";
   const label = {
     problem: "Fiche du problème",
     "new-problem": "Ajouter un problème",
     "new-task": "Nouvelle tâche",
     "new-activity": "Noter une activité",
     member: "Profil",
+    task: "Tâche",
     palette: "Recherche",
   }[request.type];
 
@@ -542,6 +513,8 @@ export function Sheets({ request, onClose }: { request: SheetRequest; onClose: (
             return <NewProblem close={close} />;
           case "new-task":
             return <NewTask problemId={request.problemId} close={close} />;
+          case "task":
+            return <TaskSheet id={request.id} close={close} />;
           case "new-activity":
             return <NewActivity close={close} />;
           case "member":

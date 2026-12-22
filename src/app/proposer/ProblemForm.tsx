@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { sectors, site } from "@/content/site";
 import { buildProblemMessage, mailtoUrl, whatsappUrl } from "@/lib/message";
+import { SUPABASE_KEY, SUPABASE_URL, configured } from "@/lib/supabase";
 import styles from "./form.module.css";
 
 const required = {
@@ -14,11 +15,12 @@ export function ProblemForm() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [ready, setReady] = useState<{ channel: string; text: string } | null>(null);
   const [copied, setCopied] = useState(false);
+  const [sent, setSent] = useState<"" | "sending" | "done" | "failed">("");
 
-  const submit = (e: FormEvent<HTMLFormElement>) => {
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
-    const channel = (e.nativeEvent as SubmitEvent).submitter?.getAttribute("value") ?? "whatsapp";
+    const channel = (e.nativeEvent as SubmitEvent).submitter?.getAttribute("value") ?? (configured ? "site" : "whatsapp");
     const data = new FormData(form);
     const get = (k: string) => String(data.get(k) ?? "");
 
@@ -29,6 +31,32 @@ export function ProblemForm() {
       (form.elements.namedItem(first) as HTMLElement).focus();
       return;
     }
+
+    if (channel === "site") {
+      setReady(null);
+      setSent("sending");
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/submit_problem`, {
+          method: "POST",
+          headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+          body: JSON.stringify({
+            p_title: get("title"),
+            p_sector: get("sector"),
+            p_place: get("place"),
+            p_details: get("details"),
+            p_name: get("name"),
+            p_trap: get("website"),
+          }),
+        });
+        if (!res.ok) throw new Error();
+        form.reset();
+        setSent("done");
+      } catch {
+        setSent("failed");
+      }
+      return;
+    }
+    setSent("");
 
     const text = buildProblemMessage({
       title: get("title"),
@@ -91,8 +119,16 @@ export function ProblemForm() {
         <input id="name" name="name" maxLength={60} autoComplete="given-name" />
       </div>
 
+      {/* Champ invisible : seuls les robots le remplissent. */}
+      <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: -9999 }} />
+
       <div className={styles.buttons}>
-        <button type="submit" value="whatsapp" className={styles.primary}>
+        {configured && (
+          <button type="submit" value="site" className={styles.primary} disabled={sent === "sending"}>
+            {sent === "sending" ? "Envoi…" : "Envoyer à l'équipe"}
+          </button>
+        )}
+        <button type="submit" value="whatsapp" className={configured ? styles.secondary : styles.primary}>
           Préparer sur WhatsApp
         </button>
         <button type="submit" value="email" className={styles.secondary}>
@@ -100,11 +136,14 @@ export function ProblemForm() {
         </button>
       </div>
       <p className="muted">
-        Ce site n'enregistre rien. Votre message s'ouvre dans votre application, et il ne nous parvient que lorsque vous
-        appuyez sur Envoyer.
+        {configured
+          ? "« Envoyer à l'équipe » enregistre ce que vous écrivez ici, pour que nous l'étudiions. Avec WhatsApp ou l'e-mail, rien n'est enregistré par le site : c'est vous qui envoyez le message."
+          : "Ce site n'enregistre rien. Votre message s'ouvre dans votre application, et il ne nous parvient que lorsque vous appuyez sur Envoyer."}
       </p>
 
       <div role="status">
+        {sent === "done" && <p className={styles.ready}>Merci, votre problème nous est parvenu.</p>}
+        {sent === "failed" && <p className={styles.ready}>L'envoi n'a pas abouti. Utilisez WhatsApp ou l'e-mail ci-dessus.</p>}
         {ready && (
           <div className={styles.ready}>
             <p>

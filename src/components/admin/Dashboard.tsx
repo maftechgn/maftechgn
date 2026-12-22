@@ -208,6 +208,32 @@ export function Dashboard() {
 
         <section className="a-panel a-in" style={at(8)}>
           <header>
+            <h2>Avancement des projets</h2>
+            <button type="button" className="a-link" onClick={() => go("projets")}>
+              Tout voir
+            </button>
+          </header>
+          <ul className="a-stages">
+            {state.projects
+              .filter((p) => p.status !== "termine")
+              .map((p, i) => {
+                const own = tasks.filter((t) => t.project === p.id);
+                const done = own.filter((t) => t.doneAt).length;
+                return (
+                  <li key={p.id}>
+                    <span>{p.name}</span>
+                    <strong>
+                      {done}/{own.length}
+                    </strong>
+                    <Meter value={own.length ? done / own.length : 0} i={i} />
+                  </li>
+                );
+              })}
+          </ul>
+        </section>
+
+        <section className="a-panel a-in" style={at(8)}>
+          <header>
             <h2>Prochaines échéances</h2>
             <button type="button" className="a-link" onClick={() => go("taches")}>
               Tout voir

@@ -2359,3 +2359,71 @@ html:has(.adm)::view-transition-new(root) {
     border-radius: 18px;
   }
 }
+
+/* Entrée, modules de suivi de projet et contenu du site */
+.a-gate {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+  align-content: center;
+  min-height: 100vh;
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 32px 24px;
+}
+.a-page {
+  display: grid;
+  gap: 16px;
+  padding: 0 var(--a-gutter, 24px) 40px;
+}
+.a-cards {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+}
+.a-cards > .a-panel {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+.a-cards h2,
+.a-item h3 {
+  overflow-wrap: anywhere;
+}
+.a-inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: end;
+}
+.a-inline > .a-field {
+  flex: 1 1 150px;
+}
+.a-inline > .a-field--wide {
+  flex: 3 1 240px;
+}
+.a-items {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.a-item {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  padding: 10px 0;
+  border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+}
+.a-item:first-child {
+  border-top: 0;
+}
+.a-item__main {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+.a-item[data-done] .a-item__main {
+  opacity: 0.55;
+  text-decoration: line-through;
+}

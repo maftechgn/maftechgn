@@ -3,35 +3,22 @@
 import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { products } from "@/content/site";
+import { configured } from "@/lib/supabase";
 import { Mark } from "@/components/ui";
-import { ActivityView } from "./Activity";
 import { ApiContext, type Api, type SheetRequest } from "./api";
-import { Board } from "./Board";
-import { Dashboard } from "./Dashboard";
-import { MEMBERS, load, member, save, type State } from "./data";
-import { Project, Settings, Team } from "./Pages";
+import { MEMBERS, member } from "./data";
+import { MODULES } from "./modules";
 import { Sheets } from "./Sheets";
-import { SignIn } from "./SignIn";
-import { Tasks } from "./Tasks";
-import { Avatar, Icon, at, reducedMotion, type IconName } from "./ui";
+import { Gate, SignIn } from "./SignIn";
+import { useStore } from "./store";
+import { Avatar, Icon, at, reducedMotion } from "./ui";
 
-const NAV: { id: string; label: string; icon: IconName }[] = [
-  { id: "tableau", label: "Tableau de bord", icon: "home" },
-  { id: "taches", label: "Tâches", icon: "tasks" },
-  { id: "activite", label: "Activité", icon: "activity" },
-  { id: "problemes", label: "Problèmes", icon: "board" },
-  { id: "equipe", label: "Équipe", icon: "team" },
-  { id: "reglages", label: "Réglages", icon: "settings" },
-];
-
-const parse = () => location.hash.replace(/^#\/?/, "") || "problemes";
+const parse = () => location.hash.replace(/^#\/?/, "").split("?")[0] || "tableau";
 
 type Toast = { id: number; text: string; undo?: () => void };
 
 export function AdminApp() {
-  const [state, setState] = useState<State | null>(null);
-  const [path, setPath] = useState("problemes");
+  const [path, setPath] = useState("tableau");
   const [sheet, setSheet] = useState<SheetRequest | null>(null);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [menu, setMenu] = useState(false);
@@ -41,22 +28,25 @@ export function AdminApp() {
   const toastId = useRef(0);
   const main = useRef<HTMLDivElement>(null);
 
-  // Les données sont dans le navigateur : rien à afficher avant de les avoir lues.
+  const toast = useCallback((text: string, undo?: () => void) => {
+    const id = ++toastId.current;
+    setToasts((list) => [...list.slice(-2), { id, text, undo }]);
+    setTimeout(() => setToasts((list) => list.filter((t) => t.id !== id)), 5000);
+  }, []);
+  const { state, status, update, signIn, signOut, publish } = useStore(toast);
+
   useEffect(() => {
-    setState(load());
     const onHash = () => {
+      // Au retour de Google, l'adresse ne contient pas encore de page.
       setPath(parse());
       setMenu(false);
+      setSheet(null);
       scrollTo(0, 0);
     };
     setPath(parse());
     addEventListener("hashchange", onHash);
     return () => removeEventListener("hashchange", onHash);
   }, []);
-
-  useEffect(() => {
-    if (state) save(state);
-  }, [state]);
 
   const ready = !!state;
   const route = path.split("/");
@@ -76,7 +66,7 @@ export function AdminApp() {
   }, [ready]);
 
   useEffect(() => {
-    const label = NAV.find((n) => n.id === view)?.label ?? (view === "entree" ? "Entrée" : "Projet");
+    const label = MODULES.find((n) => n.id === view)?.label ?? (view === "entree" ? "Entrée" : "Tableau de bord");
     document.title = `${label} · Administration | MAF TECH`;
   }, [view, ready]);
 
@@ -86,17 +76,11 @@ export function AdminApp() {
     setPill(active ? { top: active.offsetTop, height: active.offsetHeight } : null);
   }, [path, ready, state?.settings.density]);
 
-  const update = useCallback((fn: (s: State) => State) => setState((s) => (s ? fn(s) : s)), []);
   const go = useCallback((to: string) => {
     location.hash = `/${to}`;
   }, []);
-  const toast = useCallback((text: string, undo?: () => void) => {
-    const id = ++toastId.current;
-    setToasts((list) => [...list.slice(-2), { id, text, undo }]);
-    setTimeout(() => setToasts((list) => list.filter((t) => t.id !== id)), 5000);
-  }, []);
 
-  if (!state) return <div className="adm adm--loading" aria-busy="true" />;
+  if (!state) return <Gate status={status} signIn={signIn} signOut={signOut} />;
 
   const { settings } = state;
 
@@ -120,71 +104,68 @@ export function AdminApp() {
     );
   };
 
-  const api: Api = { state, update, go, open: setSheet, toast, toggleTheme, slot };
+  const api: Api = { state, update, go, open: setSheet, toast, toggleTheme, slot, publish, signOut };
   const openTasks = state.tasks.filter((t) => !t.doneAt);
   const me = member(settings.me);
-
-  const views: Record<string, React.ReactNode> = {
-    tableau: <Dashboard />,
-    taches: <Tasks />,
-    activite: <ActivityView />,
-    problemes: <Board />,
-    equipe: <Team />,
-    reglages: <Settings tab={route[1] ?? "profil"} />,
-    projets: <Project slug={route[1] ?? ""} />,
-  };
-
-  const link = (id: string) => (view === id ? ("page" as const) : undefined);
+  const current = MODULES.find((m) => m.id === view) ?? MODULES[0];
+  const View = current.View;
+  const link = (id: string) => (current.id === id ? ("page" as const) : undefined);
+  const projects = state.projects.filter((p) => p.status !== "termine");
 
   return (
     <ApiContext.Provider value={api}>
       <div className="adm" data-theme={settings.theme} data-density={settings.density}>
-        {view === "entree" ? (
+        {view === "entree" && !configured ? (
           <SignIn />
         ) : (
           <div className="a-app">
             {menu && <button type="button" className="a-scrim" aria-label="Fermer le menu" onClick={() => setMenu(false)} />}
             <aside className="a-side" ref={side} data-open={menu || undefined}>
-              <a className="a-logo a-slide" style={at(0)} href="#/problemes">
+              <a className="a-logo a-slide" style={at(0)} href="#/tableau">
                 <Mark size={22} />
                 {settings.space}
               </a>
               <nav aria-label="Administration">
                 {pill && <span className="a-pill" style={{ translate: `0 ${pill.top}px`, height: pill.height }} />}
-                {NAV.map((n, i) => (
-                  <a key={n.id} className="a-nav a-slide" style={at(i + 1)} href={`#/${n.id}`} aria-current={link(n.id)}>
-                    <Icon name={n.icon} />
-                    {n.label}
-                    {n.id === "taches" && <b>{openTasks.length}</b>}
-                  </a>
-                ))}
-                <p className="a-side__title a-slide" style={at(7)}>
-                  Projets
-                </p>
-                {products.map((p, i) => (
+                {MODULES.map((n, i) => {
+                  const count = n.count?.(state);
+                  return (
+                    <a key={n.id} className="a-nav a-slide" style={at(i + 1)} href={`#/${n.id}`} aria-current={link(n.id)}>
+                      <Icon name={n.icon} />
+                      {n.label}
+                      {!!count && <b>{count}</b>}
+                    </a>
+                  );
+                })}
+                {!!projects.length && (
+                  <p className="a-side__title a-slide" style={at(MODULES.length + 1)}>
+                    En cours
+                  </p>
+                )}
+                {projects.map((p, i) => (
                   <a
-                    key={p.slug}
+                    key={p.id}
                     className="a-nav a-nav--sm a-slide"
-                    style={at(i + 8)}
-                    href={`#/projets/${p.slug}`}
-                    aria-current={view === "projets" && route[1] === p.slug ? "page" : undefined}
+                    style={at(i + MODULES.length + 2)}
+                    href={`#/projets/${p.id}`}
+                    aria-current={view === "projets" && route[1] === p.id ? "page" : undefined}
                   >
                     <Icon name="project" size={15} />
                     {p.name}
-                    <b>{openTasks.filter((t) => t.project === p.slug).length}</b>
+                    <b>{openTasks.filter((t) => t.project === p.id).length}</b>
                   </a>
                 ))}
               </nav>
               <div className="a-members-nav">
-                <p className="a-side__title a-slide" style={at(10)}>
+                <p className="a-side__title a-slide" style={at(12)}>
                   Membres
                 </p>
                 {MEMBERS.map((m, i) => (
-                  <button key={m.id} type="button" className="a-person a-slide" style={at(i + 11)} onClick={() => setSheet({ type: "member", id: m.id })}>
+                  <button key={m.id} type="button" className="a-person a-slide" style={at(i + 13)} onClick={() => setSheet({ type: "member", id: m.id })}>
                     <Avatar id={m.id} size="sm" />
                     <span>
                       {m.name}
-                      <small>Cofondateur</small>
+                      <small>{m.role}</small>
                     </span>
                   </button>
                 ))}
@@ -193,7 +174,13 @@ export function AdminApp() {
               <div className="a-side__foot a-slide" style={at(14)}>
                 <Avatar id={me.id} size="sm" />
                 <span>{me.first}</span>
-                <button type="button" className="a-iconbtn" aria-label="Changer de profil" title="Changer de profil" onClick={() => go("entree")}>
+                <button
+                  type="button"
+                  className="a-iconbtn"
+                  aria-label={configured ? "Se déconnecter" : "Changer de profil"}
+                  title={configured ? "Se déconnecter" : "Changer de profil"}
+                  onClick={() => (configured ? signOut() : go("entree"))}
+                >
                   <Icon name="exit" />
                 </button>
               </div>
@@ -213,7 +200,7 @@ export function AdminApp() {
                   <kbd>Ctrl K</kbd>
                 </button>
                 {state.demo && (
-                  <button type="button" className="a-demo a-drop-in" style={at(2)} onClick={() => go("reglages/donnees")} title="Les problèmes, tâches et avis affichés sont inventés pour la démonstration.">
+                  <button type="button" className="a-demo a-drop-in" style={at(2)} onClick={() => go("reglages/donnees")} title="Mode démonstration : les données sont inventées et restent dans ce navigateur.">
                     Données d'exemple
                   </button>
                 )}
@@ -228,8 +215,8 @@ export function AdminApp() {
                   <Icon name={settings.theme === "dark" ? "sun" : "moon"} />
                 </button>
               </div>
-              <div className="a-view" key={view === "reglages" ? view : path}>
-                {views[view] ?? <Board />}
+              <div className="a-view" key={view === "reglages" || view === "contenu" ? view : path}>
+                <View arg={route[1] ?? ""} />
               </div>
             </div>
           </div>

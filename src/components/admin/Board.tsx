@@ -124,14 +124,18 @@ export function Board() {
     const to = next.find((p) => p.id === id);
     if (!from || !to || next === before) return;
     const moved = from.stage !== to.stage;
-    const snapshot = state.activity;
     update((s) => {
       const placed = { ...s, problems: next };
       return moved ? logged(placed, "etape", `« ${to.title} » passe à l'étape ${stageNames[to.stage]}.`, id) : placed;
     });
     if (moved) {
+      // Annuler ne remet que cette carte : le reste a pu changer entre-temps.
       toast(`${to.title} : ${stageNames[to.stage]}`, () =>
-        update((s) => ({ ...s, problems: before, activity: snapshot })),
+        update((s) => {
+          const back = s.problems.map((p) => (p.id === id ? { ...p, stage: from.stage, position: from.position } : p));
+          back.sort((a, b) => a.position - b.position);
+          return logged({ ...s, problems: back }, "etape", `« ${from.title} » revient à l'étape ${stageNames[from.stage]}.`, id);
+        }),
       );
     }
   };
@@ -319,7 +323,7 @@ export function Board() {
           </span>
           <strong>{p.votes} avis</strong>
           <span className="a-card__count">
-            <Icon name="note" size={14} /> {p.notes.length}
+            <Icon name="note" size={14} /> {state.comments.filter((c) => c.problemId === p.id).length}
             <span className="a-sr"> notes</span>
           </span>
         </footer>

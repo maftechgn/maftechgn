@@ -1,7 +1,7 @@
 # Documentation du site
 
-Next.js (App Router), React, TypeScript, CSS Modules. Toutes les pages sont générées à la construction. Il n'y a ni
-serveur d'application ni base de données.
+Next.js (App Router), React, TypeScript, CSS Modules. La base et la connexion sont chez Supabase : voir
+[backend.md](backend.md).
 
 ## Organisation
 
@@ -27,23 +27,17 @@ docs/                   cette documentation et les captures
 | `/proposer` | Raconter un problème |
 | `/contact` | E-mail et WhatsApp |
 | `/mentions-legales`, `/confidentialite` | Informations légales |
-| `/admin` | Proposition de page d'administration (lien dans le pied de page) |
+| `/admin` | Administration de l'équipe (lien dans le pied de page) |
 
 ## Page d'administration
 
-`/admin` est une démonstration : tableau des problèmes par étape, tâches, activité, équipe et réglages. Le code est
-dans `src/components/admin/`, les styles dans `src/app/admin/admin.css`.
-
-- Elle n'a **pas de mot de passe** et n'est pas référencée par les moteurs de recherche.
-- Ses données restent dans le navigateur (`localStorage`). Deux personnes ne voient pas les mêmes données.
-- Les problèmes, tâches et avis du départ sont des exemples ; Réglages, Données permet de vider le tableau.
-- Un message reçu du formulaire peut être collé dans « Ajouter un problème » pour remplir les champs.
-
-Avant d'y mettre de vraies données, il faut un serveur, une base de données et une connexion protégée.
+`/admin` sert au suivi de l'équipe : projets et jalons, tâches, activités à mener, idées, problèmes, journal,
+contenu du site, équipe. Elle est réservée aux administrateurs connectés avec Google.
 
 ## Modifier le contenu
 
-Tout est dans `src/content/site.ts` : nom, adresse du site, contacts, produits, services, méthode, engagements,
+Les solutions, services et profils publiés se modifient dans `/admin`, « Site public ». Le reste, et le contenu de
+secours, est dans `src/content/site.ts` : nom, adresse du site, contacts, produits, services, méthode, engagements,
 équipe, secteurs du formulaire et slogans du haut de
 l'accueil (`slogans`, un tableau de lignes par slogan). Ajouter une entrée dans `products` crée sa page `/solutions/<slug>`.
 
@@ -71,8 +65,8 @@ WhatsApp, Facebook et les autres gardent l'aperçu en mémoire : un changement p
 
 ## Formulaire
 
-Le site n'enregistre rien. Le formulaire prépare un message que le visiteur envoie lui-même par WhatsApp ou par
-e-mail.
+« Envoyer à l'équipe » enregistre le problème dans la base. WhatsApp et l'e-mail préparent un message que le visiteur
+envoie lui-même.
 
 ## Mise en ligne
 

@@ -3,20 +3,19 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Shape } from "@/components/Shape";
 import { Arrow, Words, delay } from "@/components/ui";
-import { commitments, team } from "@/content/site";
+import { commitments } from "@/content/site";
+import { getContent } from "@/lib/content";
 import styles from "./profile.module.css";
 
 type Props = { params: Promise<{ slug: string }> };
 
-export const dynamicParams = false;
-
-export function generateStaticParams() {
-  return team.map((m) => ({ slug: m.slug }));
+export async function generateStaticParams() {
+  return (await getContent()).team.map((m) => ({ slug: m.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const m = team.find((x) => x.slug === slug);
+  const m = (await getContent()).team.find((x) => x.slug === slug);
   return m ? { title: `${m.first} ${m.last}`, description: m.intro } : {};
 }
 
@@ -25,6 +24,7 @@ const shapes = ["flow", "vortex", "light"] as const;
 
 export default async function Profile({ params }: Props) {
   const { slug } = await params;
+  const { team } = await getContent();
   const index = team.findIndex((x) => x.slug === slug);
   const m = team[index];
   if (!m) notFound();
@@ -60,7 +60,7 @@ export default async function Profile({ params }: Props) {
           </div>
         </div>
         <div className={`${styles.portrait} rise`} style={delay(150)} aria-hidden="true">
-          <Shape variant={shapes[index]} className={styles.shape} />
+          <Shape variant={shapes[index % shapes.length]} className={styles.shape} />
           <span>{m.letter}</span>
         </div>
       </header>

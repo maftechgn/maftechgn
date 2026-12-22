@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Arrow, PageHead, Words, delay } from "@/components/ui";
-import { experience, team } from "@/content/site";
+import { experience } from "@/content/site";
+import { getContent } from "@/lib/content";
 import styles from "./about.module.css";
 
 export const metadata: Metadata = {
@@ -9,7 +10,8 @@ export const metadata: Metadata = {
   description: "Mohamed Hafi Conté, Alhassana Camara et Aboubacar Fabou Camara : l'équipe de MAF TECH à Conakry, sa vision et son expérience.",
 };
 
-export default function About() {
+export default async function About() {
+  const { team } = await getContent();
   return (
     <>
       <PageHead
