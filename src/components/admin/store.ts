@@ -8,7 +8,7 @@ import { SUPABASE_KEY, SUPABASE_URL, configured } from "@/lib/supabase";
 import { DEFAULT_SETTINGS, emptyState, load, save, setMembers, type Settings, type State } from "./data";
 import { TABLES, apply, diff, fromRow, placed, sorted, type Op, type Row } from "./sync";
 
-export type Status = "loading" | "signedout" | "forbidden" | "error" | "ready";
+export type Status = "loading" | "signedout" | "forbidden" | "error" | "unconfigured" | "ready";
 
 const PREFS = "maf-admin:prefs";
 let client: SupabaseClient | null = null;
@@ -123,6 +123,8 @@ export function useStore(onError: (message: string) => void) {
 
   useEffect(() => {
     if (!configured) {
+      // La démonstration sans connexion n'existe que sur le poste du développeur, jamais en ligne.
+      if (process.env.NODE_ENV === "production") return setStatus("unconfigured");
       show(load());
       setStatus("ready");
       return;

@@ -48,7 +48,8 @@ Retirer la ligne coupe l'accès immédiatement.
 ## Développement
 
 Copier `.env.example` en `.env.local` et le remplir. Sans ces deux variables, le site utilise `content/site.ts`
-et `/admin` est une démonstration dont les données restent dans le navigateur.
+et `/admin` reste fermée en ligne ; avec `npm run dev`, c'est une démonstration dont les données restent dans le
+navigateur. Ne pas lancer `npm run build` pendant qu'un `npm start` tourne : ses pages resteraient vides.
 
 ## À savoir
 

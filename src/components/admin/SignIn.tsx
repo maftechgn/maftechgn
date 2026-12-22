@@ -10,6 +10,7 @@ import { Avatar, Icon, Ring, at } from "./ui";
 const MESSAGES: Record<Exclude<Status, "loading" | "ready">, [string, string]> = {
   signedout: ["Administration", "Réservée à l'équipe MAF TECH. Connectez-vous avec votre adresse Google."],
   forbidden: ["Accès refusé", "Cette adresse n'est pas celle d'un administrateur."],
+  unconfigured: ["Administration fermée", "La connexion n'est pas encore configurée sur ce serveur."],
   error: ["Connexion impossible", "La base ne répond pas. Réessayez dans un instant."],
 };
 
@@ -35,7 +36,7 @@ export function Gate({ status, signIn, signOut }: { status: Status; signIn: () =
             Réessayer
           </button>
         )}
-        {status !== "signedout" && (
+        {(status === "forbidden" || status === "error") && (
           <button type="button" className="a-btn a-btn--ghost" onClick={signOut}>
             Changer de compte
           </button>
