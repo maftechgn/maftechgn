@@ -84,7 +84,7 @@ function EmailLogin({ signInPassword }: { signInPassword: (email: string, passwo
     try {
       if (known) setError(await signInPassword(address, password));
       else if (await isMemberEmail(address)) setKnown(true);
-      else setError("Cette adresse n'est pas celle d'un membre.");
+      else setError("Adresse invalide");
     } catch {
       setError("Connexion impossible. Réessayez dans un instant.");
     }
