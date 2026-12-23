@@ -10,7 +10,7 @@ import { MEMBERS, STAGES } from "./data";
 import { Avatar, Icon, Ring, at } from "./ui";
 
 const MESSAGES: Record<Exclude<Status, "loading" | "ready">, [string, string]> = {
-  signedout: ["Administration", "Réservée à l'équipe MAF TECH. Connectez-vous pour continuer."],
+  signedout: ["Administration", ""],
   forbidden: ["Accès refusé", "Cette adresse n'est pas celle d'un administrateur."],
   unconfigured: ["Administration fermée", "La connexion n'est pas encore configurée sur ce serveur."],
   error: ["Connexion impossible", "La base ne répond pas. Réessayez dans un instant."],
@@ -37,7 +37,7 @@ export function Gate({
           <Mark size={22} /> MAF TECH
         </p>
         <h1>{title}</h1>
-        <p className="a-muted">{text}</p>
+        {text && <p className="a-muted">{text}</p>}
         {status === "signedout" && (
           <>
             <EmailLogin signInPassword={signInPassword} />

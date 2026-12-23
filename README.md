@@ -43,7 +43,7 @@ npm install
 npm run dev
 ```
 
-Puis ouvrir <http://localhost:3000>. Aucune variable d'environnement n'est nécessaire.
+Puis ouvrir <http://localhost:3231>. Aucune variable d'environnement n'est nécessaire.
 
 | Commande | Rôle |
 | --- | --- |

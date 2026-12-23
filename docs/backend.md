@@ -27,7 +27,7 @@ Sur <https://console.cloud.google.com> : créer un projet « MAF TECH », config
 - Authentication, Users, Add user : créer les trois comptes avec « Auto Confirm User ». Le mot de passe initial se
   choisit là, jamais dans le dépôt ; chacun le change dans `/admin`, « Mon profil ».
 - Authentication, URL Configuration : Site URL `https://maftechgn.vercel.app` ; Redirect URLs
-  `https://maftechgn.vercel.app/admin` et, pour le développement, `http://localhost:3000/admin`.
+  `https://maftechgn.vercel.app/admin` et, pour le développement, `http://localhost:3231/admin`.
 
 ### 3. Vercel (projet `maftechgn`, Settings, Environment Variables)
 
