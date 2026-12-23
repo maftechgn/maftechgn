@@ -12,6 +12,7 @@ import { Ideas } from "./Ideas";
 import { Messages } from "./Messages";
 import { Projects } from "./Projects";
 import { SiteContent } from "./SiteContent";
+import { Trash } from "./Trash";
 
 export type Module = {
   id: string;
@@ -33,5 +34,6 @@ export const MODULES: Module[] = [
   { id: "activite", label: "Journal", icon: "activity", View: ActivityView },
   { id: "contenu", label: "Site public", icon: "globe", View: SiteContent },
   { id: "equipe", label: "Équipe", icon: "team", View: Team },
+  { id: "corbeille", label: "Corbeille", icon: "trash", View: Trash },
   { id: "reglages", label: "Réglages", icon: "settings", View: ({ arg }) => Settings({ tab: arg || "profil" }) },
 ];

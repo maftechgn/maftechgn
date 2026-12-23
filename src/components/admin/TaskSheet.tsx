@@ -2,26 +2,27 @@
 
 import { useState } from "react";
 import { useApi } from "./api";
-import { PRIORITIES, STATUSES, removal, setStatus, type Priority, type Status, type Task } from "./data";
+import { PRIORITIES, STATUSES, setStatus, type Priority, type Status, type Task } from "./data";
 import { Comments } from "./Comments";
-import { MemberOptions, ProjectOptions } from "./modules/shared";
+import { MemberOptions, ProjectOptions, useRemove } from "./modules/shared";
 import { SheetHead } from "./ui";
 
 /** Fiche d'une tâche : tout ce qui se modifie après sa création. */
 export function TaskSheet({ id, close }: { id: string; close: () => void }) {
-  const { state, update, toast } = useApi();
+  const { state, update } = useApi();
+  const removeItem = useRemove();
   const [title, setTitle] = useState<string | null>(null);
   const task = state.tasks.find((t) => t.id === id);
   if (!task) return null;
 
   const set = (change: Partial<Task>) =>
     update((s) => ({ ...s, tasks: s.tasks.map((t) => (t.id === id ? { ...t, ...change } : t)) }));
-  const steps = state.milestones.filter((m) => m.project === task.project);
+  // Les jalons d'un projet à la corbeille ne sont pas proposés.
+  const alive = state.projects.some((p) => p.id === task.project);
+  const steps = state.milestones.filter((m) => alive && m.project === task.project);
 
   const remove = () => {
-    const { restore } = removal(state, "tasks", id);
-    update((s) => removal(s, "tasks", id).next);
-    toast("Tâche supprimée.", () => update(restore));
+    removeItem("tasks", id, "Tâche mise à la corbeille.");
     close();
   };
 

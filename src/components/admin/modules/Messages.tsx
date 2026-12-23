@@ -60,7 +60,7 @@ export function Messages() {
                           <span>{m.contact}</span>
                         )}
                         <span className="a-meta">{formatDay(m.createdAt.slice(0, 10))}</span>
-                        <RemoveButton label="Supprimer le message" onClick={() => remove("messages", m.id, "Message supprimé.")} />
+                        <RemoveButton label="Supprimer le message" onClick={() => remove("messages", m.id, "Message mis à la corbeille.")} />
                       </li>
                     );
                   })}

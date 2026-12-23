@@ -30,7 +30,7 @@ const GROUPS = [
 export function TaskRows({ tasks, entering }: { tasks: Task[]; entering: boolean }) {
   const { state, update, open } = useApi();
   const removeItem = useRemove();
-  const remove = (task: Task) => removeItem("tasks", task.id, "Tâche supprimée.");
+  const remove = (task: Task) => removeItem("tasks", task.id, "Tâche mise à la corbeille.");
 
   return (
     <ul className="a-tasks">

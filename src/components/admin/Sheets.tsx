@@ -4,10 +4,10 @@ import { useEffect, useState, type FormEvent } from "react";
 import { sectors } from "@/content/site";
 import { parseProblemMessage } from "@/lib/message";
 import { useApi, type SheetRequest } from "./api";
-import { KINDS, MEMBERS, PRIORITIES, STAGES, day, logged, member, removal, stamp, uid, type Kind, type Priority, type Problem, type Stage } from "./data";
+import { KINDS, MEMBERS, PRIORITIES, STAGES, day, logged, member, stamp, uid, type Kind, type Priority, type Problem, type Stage } from "./data";
 import { Comments } from "./Comments";
 import { MODULES } from "./modules";
-import { ProjectOptions } from "./modules/shared";
+import { ProjectOptions, useRemove } from "./modules/shared";
 import { MemberProfile } from "./Pages";
 import { TaskRows } from "./Tasks";
 import { TaskSheet } from "./TaskSheet";
@@ -146,7 +146,8 @@ function NewProblem({ close }: { close: () => void }) {
 }
 
 function ProblemSheet({ id, close }: { id: string; close: () => void }) {
-  const { state, update, toast } = useApi();
+  const { state, update } = useApi();
+  const removeItem = useRemove();
   const [task, setTask] = useState("");
   const problem = state.problems.find((p) => p.id === id);
   if (!problem) return null;
@@ -165,9 +166,7 @@ function ProblemSheet({ id, close }: { id: string; close: () => void }) {
     );
 
   const remove = () => {
-    const { restore } = removal(state, "problems", id);
-    update((s) => removal(s, "problems", id).next);
-    toast("Problème supprimé.", () => update(restore));
+    removeItem("problems", id, "Problème mis à la corbeille.");
     close();
   };
 

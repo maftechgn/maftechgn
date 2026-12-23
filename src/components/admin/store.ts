@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { refreshSite } from "@/app/admin/actions";
 import { SUPABASE_KEY, SUPABASE_URL, configured } from "@/lib/supabase";
 import { DEFAULT_SETTINGS, emptyState, load, save, setMembers, type Settings, type State } from "./data";
-import { TABLES, apply, diff, fromRow, placed, sorted, type Op, type Row } from "./sync";
+import { TABLES, apply, diff, filed, fromRow, placed, sorted, type Op, type Row } from "./sync";
 
 export type Status = "loading" | "signedout" | "forbidden" | "error" | "unconfigured" | "ready";
 
@@ -30,7 +30,7 @@ async function pull(me: string): Promise<State> {
       const query = supabase().from(spec.table).select("*");
       const { data, error } = await (spec.key === "activity" ? query.order("at", { ascending: false }).limit(500) : query);
       // Tant que la migration des messages n'est pas passée, le reste de l'administration doit marcher.
-      if (error && spec.key === "messages" && error.code === "PGRST205") return [spec.key, []] as const;
+      if (error && spec.key === "messages" && error.code === "PGRST205") return [spec.key, [] as ReturnType<typeof fromRow>[]] as const;
       if (error) throw error;
       return [spec.key, (data as Row[]).map((row) => fromRow(spec, row))] as const;
     }),
@@ -43,7 +43,7 @@ async function pull(me: string): Promise<State> {
     me,
     ...(row ? { space: row.space, stageNames: row.stage_names } : {}),
   };
-  const state = sorted({ ...emptyState(settings), ...Object.fromEntries(results) } as State);
+  const state = sorted(results.reduce((s, [key, items]) => filed(s, key, items), emptyState(settings)));
   setMembers(state.members);
   return state;
 }
@@ -51,9 +51,7 @@ async function pull(me: string): Promise<State> {
 async function send(op: Op) {
   const table = supabase().from(op.table);
   const { error } =
-    op.type === "delete"
-      ? await table.delete().eq("id", op.id)
-      : op.type === "insert"
+    op.type === "insert"
         ? await table.upsert(op.values)
         : await table.update(op.values).eq("id", op.id);
   if (error) throw error;

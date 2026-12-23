@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { emptyState, removal, seedState } from "../src/components/admin/data.ts";
+import { TRASHABLE, emptyState, removal, restored, seedState } from "../src/components/admin/data.ts";
 import { TABLES, apply, diff, fromRow, placed, toRow } from "../src/components/admin/sync.ts";
 import { FIELDS, fromForm, problemWith, slugify, toText } from "../src/components/admin/modules/fields.ts";
 import { products, services, team } from "../src/content/site.ts";
@@ -38,13 +38,11 @@ test("une valeur vide devient null, et revient vide", () => {
   assert.equal(fromRow(spec, { ...row, done_at: "2026-12-20T10:30:00" }).doneAt, "2026-12-20T10:30");
 });
 
-test("les parents s'écrivent avant les enfants et se suppriment après", () => {
+test("les parents s'écrivent avant les enfants", () => {
   const full = seedState(now);
   const inserts = diff(emptyState(), full).map((o) => o.table);
   assert.ok(inserts.indexOf("projects") < inserts.indexOf("problems"));
   assert.ok(inserts.indexOf("problems") < inserts.indexOf("tasks"));
-  const deletes = diff(full, emptyState()).filter((o) => o.type === "delete").map((o) => o.table);
-  assert.ok(deletes.indexOf("tasks") < deletes.indexOf("problems"));
 });
 
 test("un changement en attente survit à la relecture de la base", () => {
@@ -68,18 +66,31 @@ test("un problème déplacé reçoit une position entre ses voisins", () => {
   assert.equal(placed(same), same);
 });
 
-test("annuler une suppression remet l'élément et ses liens, sans effacer le reste", () => {
+test("supprimer met à la corbeille sans rien effacer, restaurer remet tout", () => {
   const start = seedState(now);
-  const { next, restore } = removal(start, "projects", "pulse-guinee");
-  assert.ok(!next.projects.some((p) => p.id === "pulse-guinee"));
-  assert.ok(!next.tasks.some((t) => t.project === "pulse-guinee"));
-  // Un associé ajoute une tâche avant que l'on annule.
-  const busy = { ...next, tasks: [...next.tasks, { ...start.tasks[0], id: "neuve" }] };
-  const back = restore(busy);
-  assert.ok(back.projects.some((p) => p.id === "pulse-guinee"));
-  assert.ok(back.tasks.some((t) => t.id === "neuve"));
-  const linked = (s: typeof start) => s.tasks.filter((t) => t.project === "pulse-guinee").length;
-  assert.equal(linked(back), linked(start));
+  const gone = removal(start, "projects", "pulse-guinee");
+  assert.ok(!gone.projects.some((p) => p.id === "pulse-guinee"));
+  assert.equal(gone.tasks, start.tasks);
+  assert.equal(gone.trash[0].item.deletedBy, start.settings.me);
+  // La base ne reçoit qu'une modification, jamais une suppression.
+  const [op, ...rest] = diff(start, gone);
+  assert.deepEqual(rest, []);
+  assert.equal(op.type, "update");
+  assert.equal(op.values.deleted_by, start.settings.me);
+  assert.ok(op.values.deleted_at);
+  // Rejouée sur une relecture de la base, elle range de nouveau le projet à la corbeille.
+  assert.equal(apply(start, [op]).trash.length, 1);
+
+  const back = restored(gone, "projects", "pulse-guinee");
+  assert.equal(back.trash.length, 0);
+  assert.deepEqual(back.projects, start.projects);
+  assert.deepEqual(diff(gone, back)[0].values, { deleted_at: null, deleted_by: null });
+});
+
+test("la migration de la corbeille couvre tout ce qui se supprime", () => {
+  const sql = readFileSync("supabase/migrations/0003_corbeille.sql", "utf8");
+  const covered = sql.match(/foreach t in array array\[([^\]]+)\]/)![1];
+  for (const key of TRASHABLE) assert.ok(covered.includes(`'${TABLES.find((t) => t.key === key)!.table}'`), key);
 });
 
 test("le contenu actuel du site passe par les formulaires sans rien perdre", () => {

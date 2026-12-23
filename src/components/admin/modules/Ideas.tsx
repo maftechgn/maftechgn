@@ -1,7 +1,7 @@
 "use client";
 
 import { useApi } from "../api";
-import { IDEA_STATUSES, member, stamp, uid, type Idea, type IdeaStatus } from "../data";
+import { IDEA_STATUSES, member, removal, restored, stamp, uid, type Idea, type IdeaStatus } from "../data";
 import { Empty, at } from "../ui";
 import { Head, RemoveButton, submitted, useRemove } from "./shared";
 
@@ -26,11 +26,11 @@ export function Ideas() {
 
   const vote = (idea: Idea) =>
     update((s) => {
+      // Un vote retiré n'est pas effacé : revoter le reprend.
       const id = `${idea.id}:${me}`;
-      return {
-        ...s,
-        votes: s.votes.some((v) => v.id === id) ? s.votes.filter((v) => v.id !== id) : [...s.votes, { id, idea: idea.id, member: me }],
-      };
+      if (s.votes.some((v) => v.id === id)) return removal(s, "votes", id);
+      if (s.trash.some((t) => t.key === "votes" && t.item.id === id)) return restored(s, "votes", id);
+      return { ...s, votes: [...s.votes, { id, idea: idea.id, member: me }] };
     });
 
   const set = (id: string, change: Partial<Idea>) =>
@@ -106,7 +106,7 @@ export function Ideas() {
                       </option>
                     ))}
                   </select>
-                  <RemoveButton label={`Supprimer : ${idea.title}`} onClick={() => remove("ideas", idea.id, "Idée supprimée.")} />
+                  <RemoveButton label={`Supprimer : ${idea.title}`} onClick={() => remove("ideas", idea.id, "Idée mise à la corbeille.")} />
                 </div>
                 <div className="a-inline">
                   {idea.project ? (

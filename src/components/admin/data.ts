@@ -121,6 +121,7 @@ export type State = {
   comments: Comment[];
   content: Content[];
   messages: Message[];
+  trash: Trashed[];
 };
 
 export const uid = () => crypto.randomUUID();
@@ -201,54 +202,33 @@ export function setStatus(s: State, id: string, status: Status): State {
 export const toggleTask = (s: State, id: string): State =>
   setStatus(s, id, s.tasks.find((t) => t.id === id)?.doneAt ? "todo" : "done");
 
-/** Supprime un élément et rend de quoi le remettre, sans toucher au travail fait entre-temps. */
-export function removal<K extends "tasks" | "problems" | "events" | "ideas" | "milestones" | "projects" | "content" | "messages">(
-  s: State,
-  key: K,
-  id: string,
-): { next: State; restore: (s: State) => State } {
-  const gone = <T extends { id: string }>(list: T[], test: (x: T) => boolean) => ({
-    kept: list.filter((x) => !test(x)),
-    lost: list.filter(test),
-  });
-  const item = gone(s[key] as { id: string }[], (x) => x.id === id);
-  let next = { ...s, [key]: item.kept } as State;
-  const back: ((s: State) => State)[] = [(n) => ({ ...n, [key]: [...n[key], ...item.lost] }) as State];
+/** Ce qui peut aller à la corbeille. Rien n'est jamais effacé : l'élément quitte sa liste et garde qui et quand. */
+export const TRASHABLE = ["tasks", "problems", "events", "ideas", "milestones", "projects", "content", "messages", "votes"] as const;
+export type TrashKey = (typeof TRASHABLE)[number];
+export type Trashed = { key: TrashKey; item: { id: string; deletedAt: string; deletedBy: string } & Record<string, unknown> };
 
-  // Ce que la base supprime ou délie en même temps que l'élément.
-  const drop = <L extends "comments" | "votes" | "milestones">(list: L, test: (x: State[L][number]) => boolean) => {
-    const { kept, lost } = gone(next[list] as State[L][number][], test);
-    next = { ...next, [list]: kept };
-    back.push((n) => ({ ...n, [list]: [...n[list], ...lost] }));
+/** Met un élément à la corbeille. Ce qui y est lié (notes, jalons, tâches) reste en place et revient avec lui. */
+export function removal(s: State, key: TrashKey, id: string): State {
+  const item = (s[key] as { id: string }[]).find((x) => x.id === id);
+  if (!item) return s;
+  return {
+    ...s,
+    [key]: s[key].filter((x) => x.id !== id),
+    trash: [...s.trash, { key, item: { ...item, deletedAt: stamp(), deletedBy: s.settings.me } }],
   };
-  const unlink = <L extends "tasks" | "problems" | "events" | "ideas">(list: L, field: keyof State[L][number]) => {
-    const ids = new Set(next[list].filter((x) => (x as State[L][number])[field] === id).map((x) => x.id));
-    const patch = (n: State, value: string) =>
-      ({ ...n, [list]: n[list].map((x) => (ids.has(x.id) ? { ...x, [field]: value } : x)) }) as State;
-    next = patch(next, "");
-    back.push((n) => patch(n, id));
-  };
+}
 
-  if (key === "tasks") drop("comments", (c) => c.taskId === id);
-  if (key === "problems") {
-    drop("comments", (c) => c.problemId === id);
-    unlink("tasks", "problemId");
-  }
-  if (key === "ideas") drop("votes", (v) => v.idea === id);
-  if (key === "milestones") unlink("tasks", "milestoneId");
-  if (key === "projects") {
-    const steps = new Set(next.milestones.filter((m) => m.project === id).map((m) => m.id));
-    const linked = next.tasks.filter((t) => steps.has(t.milestoneId)).map((t) => [t.id, t.milestoneId] as const);
-    const relink = new Map(linked);
-    next = { ...next, tasks: next.tasks.map((t) => (relink.has(t.id) ? { ...t, milestoneId: "" } : t)) };
-    back.push((n) => ({ ...n, tasks: n.tasks.map((t) => (relink.has(t.id) ? { ...t, milestoneId: relink.get(t.id)! } : t)) }));
-    drop("milestones", (m) => m.project === id);
-    unlink("tasks", "project");
-    unlink("problems", "project");
-    unlink("events", "project");
-    unlink("ideas", "project");
-  }
-  return { next, restore: (n) => back.reduce((acc, fn) => fn(acc), n) };
+/** Sort un élément de la corbeille et le remet dans sa liste, à sa place. */
+export function restored(s: State, key: TrashKey, id: string): State {
+  const entry = s.trash.find((t) => t.key === key && t.item.id === id);
+  if (!entry) return s;
+  const { deletedAt: _, deletedBy: __, ...item } = entry.item;
+  const list = [...(s[key] as unknown as { position?: number }[]), item as { position?: number }];
+  return {
+    ...s,
+    [key]: list.sort((a, b) => (a.position ?? 0) - (b.position ?? 0)),
+    trash: s.trash.filter((t) => t !== entry),
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -309,7 +289,7 @@ export const DEFAULT_SETTINGS: Settings = {
 export function emptyState(settings: Settings = DEFAULT_SETTINGS): State {
   return {
     demo: false, problems: [], tasks: [], activity: [], settings,
-    members: MEMBERS, projects: [], milestones: [], events: [], ideas: [], votes: [], comments: [], content: [], messages: [],
+    members: MEMBERS, projects: [], milestones: [], events: [], ideas: [], votes: [], comments: [], content: [], messages: [], trash: [],
   };
 }
 
@@ -392,7 +372,7 @@ const KEY = "maf-admin:v2";
 export function load(): State {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? "null");
-    if (Array.isArray(saved?.problems) && Array.isArray(saved?.projects) && saved.settings?.stageNames) return { messages: [], ...saved };
+    if (Array.isArray(saved?.problems) && Array.isArray(saved?.projects) && saved.settings?.stageNames) return { messages: [], trash: [], ...saved };
   } catch {}
   return seedState();
 }

@@ -32,6 +32,8 @@ export function SiteContent() {
 
   const online = usePublishSite();
 
+  const trashed = (id: string) => state.trash.some((t) => t.key === "content" && t.item.id === id);
+
   const add = submitted("title", (get) => {
     const slug = slugify(get("title"));
     if (!slug || items.some((c) => c.slug === slug)) return toast("Ce nom existe déjà.");
@@ -39,6 +41,7 @@ export function SiteContent() {
     const [first, ...rest] = title.split(" ");
     const draft = fromForm(kind, kind === "member" ? { first, last: rest.join(" "), letter: first[0].toUpperCase() } : { name: title });
     const id = `${kind}:${slug}`;
+    if (trashed(id)) return toast("Ce nom est dans la corbeille : restaurez-le.");
     update((s) => ({ ...s, content: [...s.content, { id, kind, slug, position: items.length, draft, published: null }] }));
     setSelected(id);
   });
@@ -75,7 +78,7 @@ export function SiteContent() {
               type="button"
               className="a-btn"
               onClick={() => {
-                update((s) => ({ ...s, content: fromCode() }));
+                update((s) => ({ ...s, content: fromCode().filter((c) => !trashed(c.id)) }));
                 setTimeout(online);
               }}
             >
@@ -208,7 +211,7 @@ export function Editor({ item, online, close, own }: { item: Content; online: ()
             type="button"
             className="a-btn a-btn--ghost a-btn--warn"
             onClick={() => {
-              remove("content", item.id, "Brouillon supprimé.");
+              remove("content", item.id, "Brouillon mis à la corbeille.");
               close?.();
             }}
           >

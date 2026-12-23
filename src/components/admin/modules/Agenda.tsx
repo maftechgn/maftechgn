@@ -111,7 +111,7 @@ export function Agenda() {
                       <span className="a-meta">
                         {formatDay(e.day)} {e.hour}
                       </span>
-                      <RemoveButton label={`Supprimer : ${e.title}`} onClick={() => remove("events", e.id, "Activité supprimée.")} />
+                      <RemoveButton label={`Supprimer : ${e.title}`} onClick={() => remove("events", e.id, "Activité mise à la corbeille.")} />
                     </li>
                   ))}
                 </ul>

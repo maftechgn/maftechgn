@@ -44,6 +44,14 @@ Ouvrir `/admin`, se connecter, puis « Site public », « Importer le contenu ac
 Exécuter une fois `supabase/migrations/0002_messages.sql` dans l'éditeur SQL de Supabase. Sans elle, le formulaire de la
 page Contact répond que l'envoi n'a pas abouti et le module « Messages » reste vide.
 
+## Corbeille
+
+Exécuter une fois `supabase/migrations/0003_corbeille.sql`, avant de publier le code qui va avec. La page n'efface plus
+rien : un élément supprimé garde `deleted_at` et `deleted_by`, remplis par la base, et se restaure depuis
+« Corbeille ». Le droit `delete` est retiré aux comptes de l'application.
+
+Pour effacer réellement une donnée (demande d'une personne au titre de la page Confidentialité), passer par l'éditeur SQL.
+
 ## Administrateurs
 
 Les adresses sont dans la table `private.admins`, jamais dans le dépôt. Pour en ajouter une, dans l'éditeur SQL :

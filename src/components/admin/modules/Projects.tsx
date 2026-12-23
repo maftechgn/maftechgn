@@ -207,7 +207,7 @@ function Detail({ project }: { project: Project }) {
                     {own.filter((t) => t.doneAt).length}/{own.length} tâches
                   </span>
                   <span className={`a-meta a-meta--${m.doneAt ? "later" : dueState(m.due)}`}>{m.due ? formatDay(m.due) : "—"}</span>
-                  <RemoveButton label={`Supprimer : ${m.title}`} onClick={() => remove("milestones", m.id, "Jalon supprimé.")} />
+                  <RemoveButton label={`Supprimer : ${m.title}`} onClick={() => remove("milestones", m.id, "Jalon mis à la corbeille.")} />
                 </li>
               );
             })}
@@ -300,7 +300,7 @@ function Detail({ project }: { project: Project }) {
           type="button"
           className="a-btn a-btn--ghost a-btn--warn"
           onClick={() => {
-            remove("projects", project.id, "Projet supprimé.");
+            remove("projects", project.id, "Projet mis à la corbeille.");
             go("projets");
           }}
         >

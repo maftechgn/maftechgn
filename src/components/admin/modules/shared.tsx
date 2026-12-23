@@ -2,7 +2,7 @@
 
 import type { FormEvent, ReactNode } from "react";
 import { useApi } from "../api";
-import { MEMBERS, removal } from "../data";
+import { MEMBERS, removal, restored, type TrashKey } from "../data";
 import { Icon, at } from "../ui";
 
 /** En-tête commun aux modules. */
@@ -59,15 +59,12 @@ export const submitted = (required: string, add: (get: (name: string) => string)
   form.reset();
 };
 
-type Removable = Parameters<typeof removal>[1];
-
-/** Supprime avec un bouton « Annuler ». */
+/** Met à la corbeille, avec un bouton « Annuler ». */
 export function useRemove() {
-  const { state, update, toast } = useApi();
-  return (key: Removable, id: string, message: string) => {
-    const { restore } = removal(state, key, id);
-    update((s) => removal(s, key, id).next);
-    toast(message, () => update(restore));
+  const { update, toast } = useApi();
+  return (key: TrashKey, id: string, message: string) => {
+    update((s) => removal(s, key, id));
+    toast(message, () => update((s) => restored(s, key, id)));
   };
 }
 
