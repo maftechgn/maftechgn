@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Arrow, PageHead, delay } from "@/components/ui";
 import { site } from "@/content/site";
+import { configured } from "@/lib/supabase";
+import { ContactForm } from "./ContactForm";
 import { whatsappUrl } from "@/lib/message";
 
 export const metadata: Metadata = {
@@ -32,6 +34,11 @@ export default function Contact() {
             </li>
           ))}
         </ul>
+        {configured && (
+          <div style={{ marginTop: 64 }}>
+            <ContactForm />
+          </div>
+        )}
         <div className="half" style={{ marginTop: 48 }}>
           <Link href="/proposer" className="action">
             Proposer un problème

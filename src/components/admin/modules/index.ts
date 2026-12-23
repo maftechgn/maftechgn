@@ -9,6 +9,7 @@ import { Tasks } from "../Tasks";
 import type { IconName } from "../ui";
 import { Agenda } from "./Agenda";
 import { Ideas } from "./Ideas";
+import { Messages } from "./Messages";
 import { Projects } from "./Projects";
 import { SiteContent } from "./SiteContent";
 
@@ -28,6 +29,7 @@ export const MODULES: Module[] = [
   { id: "agenda", label: "À mener", icon: "calendar", View: Agenda, count: (s) => s.events.filter((e) => !e.doneAt).length },
   { id: "idees", label: "Idées", icon: "idea", View: Ideas, count: (s) => s.ideas.filter((i) => i.status === "nouvelle").length },
   { id: "problemes", label: "Problèmes", icon: "board", View: Board },
+  { id: "messages", label: "Messages", icon: "phone", View: Messages, count: (s) => s.messages.filter((m) => !m.doneAt).length },
   { id: "activite", label: "Journal", icon: "activity", View: ActivityView },
   { id: "contenu", label: "Site public", icon: "globe", View: SiteContent },
   { id: "equipe", label: "Équipe", icon: "team", View: Team },

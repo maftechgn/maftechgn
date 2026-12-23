@@ -29,6 +29,8 @@ async function pull(me: string): Promise<State> {
       // Le journal ne fait que grandir : les 500 lignes les plus récentes suffisent à l'écran.
       const query = supabase().from(spec.table).select("*");
       const { data, error } = await (spec.key === "activity" ? query.order("at", { ascending: false }).limit(500) : query);
+      // Tant que la migration des messages n'est pas passée, le reste de l'administration doit marcher.
+      if (error && spec.key === "messages" && error.code === "PGRST205") return [spec.key, []] as const;
       if (error) throw error;
       return [spec.key, (data as Row[]).map((row) => fromRow(spec, row))] as const;
     }),

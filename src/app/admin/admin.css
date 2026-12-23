@@ -2456,3 +2456,8 @@ html:has(.adm)::view-transition-new(root) {
   margin: 0;
   color: var(--a-bad);
 }
+.a-message {
+  display: block;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

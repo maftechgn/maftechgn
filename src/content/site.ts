@@ -5,7 +5,7 @@ export const site = {
   url: "https://maftechgn.vercel.app",
   city: "Conakry, Guinée",
   email: "maftechgn@gmail.com",
-  whatsapp: "+224 624 62 94 77",
+  whatsapp: "+224 625 54 30 78",
   tagline: "Des solutions numériques pour les problèmes du quotidien en Guinée.",
 };
 

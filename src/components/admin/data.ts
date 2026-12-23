@@ -104,6 +104,8 @@ export type Settings = {
   stageNames: Record<Stage, string>;
 };
 
+export type Message = { id: string; name: string; contact: string; body: string; doneAt: string; createdAt: string };
+
 export type State = {
   demo: boolean;
   problems: Problem[];
@@ -118,6 +120,7 @@ export type State = {
   votes: Vote[];
   comments: Comment[];
   content: Content[];
+  messages: Message[];
 };
 
 export const uid = () => crypto.randomUUID();
@@ -199,7 +202,7 @@ export const toggleTask = (s: State, id: string): State =>
   setStatus(s, id, s.tasks.find((t) => t.id === id)?.doneAt ? "todo" : "done");
 
 /** Supprime un élément et rend de quoi le remettre, sans toucher au travail fait entre-temps. */
-export function removal<K extends "tasks" | "problems" | "events" | "ideas" | "milestones" | "projects" | "content">(
+export function removal<K extends "tasks" | "problems" | "events" | "ideas" | "milestones" | "projects" | "content" | "messages">(
   s: State,
   key: K,
   id: string,
@@ -306,7 +309,7 @@ export const DEFAULT_SETTINGS: Settings = {
 export function emptyState(settings: Settings = DEFAULT_SETTINGS): State {
   return {
     demo: false, problems: [], tasks: [], activity: [], settings,
-    members: MEMBERS, projects: [], milestones: [], events: [], ideas: [], votes: [], comments: [], content: [],
+    members: MEMBERS, projects: [], milestones: [], events: [], ideas: [], votes: [], comments: [], content: [], messages: [],
   };
 }
 
@@ -389,7 +392,7 @@ const KEY = "maf-admin:v2";
 export function load(): State {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? "null");
-    if (Array.isArray(saved?.problems) && Array.isArray(saved?.projects) && saved.settings?.stageNames) return saved;
+    if (Array.isArray(saved?.problems) && Array.isArray(saved?.projects) && saved.settings?.stageNames) return { messages: [], ...saved };
   } catch {}
   return seedState();
 }

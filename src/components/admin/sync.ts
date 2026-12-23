@@ -14,7 +14,7 @@ type Spec = {
 
 export type ListKey =
   | "members" | "projects" | "milestones" | "problems" | "ideas" | "tasks"
-  | "events" | "votes" | "comments" | "activity" | "content";
+  | "events" | "votes" | "comments" | "activity" | "content" | "messages";
 
 const same = (...names: string[]) => Object.fromEntries(names.map((n) => [n, n]));
 
@@ -81,6 +81,12 @@ export const TABLES: Spec[] = [
     nullable: ["member", "problemId"],
   },
   { key: "content", table: "content", columns: same("id", "kind", "slug", "position", "draft", "published") },
+  {
+    key: "messages",
+    table: "messages",
+    columns: { ...same("id", "name", "contact", "body"), doneAt: "done_at", createdAt: "created_at" },
+    nullable: ["doneAt"],
+  },
 ];
 
 type Item = Record<string, unknown> & { id: string };

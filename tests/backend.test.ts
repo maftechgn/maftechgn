@@ -9,7 +9,7 @@ import { products, services, team } from "../src/content/site.ts";
 const now = new Date(2026, 11, 20);
 
 test("chaque colonne envoyée existe dans la base", () => {
-  const sql = readFileSync("supabase/migrations/0001_backend.sql", "utf8");
+  const sql = ["0001_backend", "0002_messages"].map((f) => readFileSync(`supabase/migrations/${f}.sql`, "utf8")).join("\n");
   for (const spec of TABLES) {
     const body = sql.match(new RegExp(`create table public\\.${spec.table} \\(([\\s\\S]*?)\\n\\);`))?.[1];
     assert.ok(body, spec.table);

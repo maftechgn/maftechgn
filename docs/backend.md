@@ -39,6 +39,11 @@ Settings, API Keys), puis redéployer. Ne jamais utiliser la clé `secret` ou `s
 
 Ouvrir `/admin`, se connecter, puis « Site public », « Importer le contenu actuel du site ».
 
+## Messages de contact
+
+Exécuter une fois `supabase/migrations/0002_messages.sql` dans l'éditeur SQL de Supabase. Sans elle, le formulaire de la
+page Contact répond que l'envoi n'a pas abouti et le module « Messages » reste vide.
+
 ## Administrateurs
 
 Les adresses sont dans la table `private.admins`, jamais dans le dépôt. Pour en ajouter une, dans l'éditeur SQL :
