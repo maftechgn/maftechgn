@@ -2427,3 +2427,27 @@ html:has(.adm)::view-transition-new(root) {
   opacity: 0.55;
   text-decoration: line-through;
 }
+.a-gate__form,
+.a-profileform {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  width: 100%;
+}
+.a-gate__form .a-field,
+.a-profileform .a-field {
+  width: 100%;
+}
+.a-gate__or {
+  margin: 0;
+  opacity: 0.6;
+}
+.a-side__foot > a {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}

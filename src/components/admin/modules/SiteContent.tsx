@@ -10,7 +10,7 @@ import { FIELDS, fromForm, problemWith, slugify, titleOf, toText } from "./field
 import { Head, submitted, useRemove } from "./shared";
 
 /** Le contenu écrit dans le code, pour remplir la base la première fois. */
-function fromCode(): Content[] {
+export function fromCode(): Content[] {
   const item = (kind: ContentKind, slug: string, position: number, data: object): Content => {
     const copy = JSON.parse(JSON.stringify(data));
     delete copy.slug;
@@ -24,16 +24,13 @@ function fromCode(): Content[] {
 }
 
 export function SiteContent() {
-  const { state, update, publish, toast } = useApi();
+  const { state, update, toast } = useApi();
   const [kind, setKind] = useState<ContentKind>("solution");
   const [selected, setSelected] = useState("");
   const items = state.content.filter((c) => c.kind === kind);
   const item = items.find((c) => c.id === selected);
 
-  const online = async () => {
-    if (!configured) return toast("Démonstration : le site public ne change pas.");
-    toast((await publish()) ? "Site public mis à jour." : "Enregistré, mais le site sera à jour dans quelques minutes.");
-  };
+  const online = usePublishSite();
 
   const add = submitted("title", (get) => {
     const slug = slugify(get("title"));
@@ -132,7 +129,16 @@ const sortKeys = (v: unknown): unknown =>
       ? Object.fromEntries(Object.entries(v).sort().map(([k, x]) => [k, sortKeys(x)]))
       : v;
 
-function Editor({ item, online, close }: { item: Content; online: () => void; close: () => void }) {
+export function usePublishSite() {
+  const { publish, toast } = useApi();
+  return async () => {
+    if (!configured) return toast("Démonstration : le site public ne change pas.");
+    toast((await publish()) ? "Site public mis à jour." : "Enregistré, mais le site sera à jour dans quelques minutes.");
+  };
+}
+
+/** `own` : un membre modifie sa propre fiche, sans pouvoir la retirer du site. */
+export function Editor({ item, online, close, own }: { item: Content; online: () => void; close?: () => void; own?: boolean }) {
   const { update, toast } = useApi();
   const remove = useRemove();
   const fields = FIELDS[item.kind];
@@ -185,7 +191,7 @@ function Editor({ item, online, close }: { item: Content; online: () => void; cl
         <button type="submit" value="draft" className="a-btn a-btn--ghost">
           Enregistrer le brouillon
         </button>
-        {item.published && (
+        {item.published && !own && (
           <button
             type="button"
             className="a-btn a-btn--ghost"
@@ -197,13 +203,13 @@ function Editor({ item, online, close }: { item: Content; online: () => void; cl
             Retirer du site
           </button>
         )}
-        {!item.published && (
+        {!item.published && !own && (
           <button
             type="button"
             className="a-btn a-btn--ghost a-btn--warn"
             onClick={() => {
               remove("content", item.id, "Brouillon supprimé.");
-              close();
+              close?.();
             }}
           >
             Supprimer

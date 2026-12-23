@@ -15,3 +15,11 @@ export async function refreshSite(token: string): Promise<boolean> {
   revalidatePath("/", "layout");
   return true;
 }
+
+/** Première étape de la connexion : l'adresse est-elle celle d'un membre ?
+ *  La liste reste sur le serveur (ADMIN_EMAILS). Sans liste, la base tranche à l'étape du mot de passe. */
+export async function isMemberEmail(email: string): Promise<boolean> {
+  const list = (process.env.ADMIN_EMAILS ?? "").toLowerCase().split(",").map((e) => e.trim()).filter(Boolean);
+  await new Promise((done) => setTimeout(done, 400)); // freine les essais à la chaîne
+  return !list.length || list.includes(String(email).trim().toLowerCase());
+}

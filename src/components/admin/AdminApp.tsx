@@ -33,7 +33,7 @@ export function AdminApp() {
     setToasts((list) => [...list.slice(-2), { id, text, undo }]);
     setTimeout(() => setToasts((list) => list.filter((t) => t.id !== id)), 5000);
   }, []);
-  const { state, status, update, signIn, signOut, publish } = useStore(toast);
+  const { state, status, update, signIn, signInPassword, changePassword, signOut, publish } = useStore(toast);
 
   useEffect(() => {
     const onHash = () => {
@@ -80,7 +80,7 @@ export function AdminApp() {
     location.hash = `/${to}`;
   }, []);
 
-  if (!state) return <Gate status={status} signIn={signIn} signOut={signOut} />;
+  if (!state) return <Gate status={status} signIn={signIn} signInPassword={signInPassword} signOut={signOut} />;
 
   const { settings } = state;
 
@@ -104,7 +104,7 @@ export function AdminApp() {
     );
   };
 
-  const api: Api = { state, update, go, open: setSheet, toast, toggleTheme, slot, publish, signOut };
+  const api: Api = { state, update, go, open: setSheet, toast, toggleTheme, slot, publish, changePassword, signOut };
   const openTasks = state.tasks.filter((t) => !t.doneAt);
   const me = member(settings.me);
   const current = MODULES.find((m) => m.id === view) ?? MODULES[0];
@@ -172,8 +172,10 @@ export function AdminApp() {
               </div>
               {state.demo && <p className="a-demo a-demo--side">Données d'exemple</p>}
               <div className="a-side__foot a-slide" style={at(14)}>
-                <Avatar id={me.id} size="sm" />
-                <span>{me.first}</span>
+                <a href="#/reglages/profil" title="Mon profil">
+                  <Avatar id={me.id} size="sm" />
+                  <span>{me.first}</span>
+                </a>
                 <button
                   type="button"
                   className="a-iconbtn"

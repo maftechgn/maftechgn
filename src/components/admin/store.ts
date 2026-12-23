@@ -130,6 +130,8 @@ export function useStore(onError: (message: string) => void) {
       return;
     }
     let live = true;
+    // La session est annoncée plusieurs fois au chargement : une seule entrée à la fois.
+    let entering = false;
     let channel: ReturnType<SupabaseClient["channel"]> | undefined;
     let debounce: ReturnType<typeof setTimeout>;
 
@@ -137,15 +139,20 @@ export function useStore(onError: (message: string) => void) {
       if (!signedIn) {
         me.current = "";
         current.current = synced.current = null;
+        if (channel) supabase().removeChannel(channel);
+        channel = undefined;
         setState(null);
         setStatus("signedout");
         return;
       }
-      if (me.current) return;
+      if (me.current || entering) return;
+      entering = true;
       const { data, error } = await supabase().rpc("me");
       if (!live) return;
-      if (error) return setStatus("error");
-      if (!data) return setStatus("forbidden");
+      if (error || !data) {
+        entering = false;
+        return setStatus(error ? "error" : "forbidden");
+      }
       me.current = data as string;
       try {
         const remote = await pull(me.current);
@@ -156,9 +163,11 @@ export function useStore(onError: (message: string) => void) {
       } catch {
         me.current = "";
         return setStatus("error");
+      } finally {
+        entering = false;
       }
       channel = supabase()
-        .channel("admin")
+        .channel(`admin-${Date.now()}`)
         .on("postgres_changes", { event: "*", schema: "public" }, () => {
           clearTimeout(debounce);
           debounce = setTimeout(refresh, 800);
@@ -193,6 +202,27 @@ export function useStore(onError: (message: string) => void) {
     if (error) report.current("Connexion Google indisponible.");
   }, []);
 
+  /** Renvoie le message à afficher, ou une chaîne vide si la connexion a réussi. */
+  const signInPassword = useCallback(async (email: string, password: string) => {
+    const { error } = await supabase().auth.signInWithPassword({ email, password });
+    if (!error) return "";
+    return error.code === "invalid_credentials" ? "Mot de passe incorrect." : "Connexion impossible. Réessayez dans un instant.";
+  }, []);
+
+  /** Vérifie l'ancien mot de passe puis enregistre le nouveau. Même convention de retour. */
+  const changePassword = useCallback(async (current: string, next: string) => {
+    const { data } = await supabase().auth.getUser();
+    const email = data.user?.email;
+    if (!email) return "Reconnectez-vous puis recommencez.";
+    const check = await supabase().auth.signInWithPassword({ email, password: current });
+    if (check.error) return "Le mot de passe actuel est incorrect.";
+    const { error } = await supabase().auth.updateUser({ password: next });
+    if (!error) return "";
+    if (error.code === "same_password") return "Choisissez un mot de passe différent de l'actuel.";
+    if (error.code === "weak_password") return "Mot de passe trop faible : allongez-le.";
+    return "Le mot de passe n'a pas pu être changé.";
+  }, []);
+
   const signOut = useCallback(async () => {
     await flush();
     await supabase().auth.signOut();
@@ -206,5 +236,5 @@ export function useStore(onError: (message: string) => void) {
     return refreshSite(data.session?.access_token ?? "");
   }, [flush]);
 
-  return { state, status, update, signIn, signOut, publish };
+  return { state, status, update, signIn, signInPassword, changePassword, signOut, publish };
 }

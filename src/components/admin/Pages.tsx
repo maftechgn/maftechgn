@@ -1,5 +1,6 @@
 "use client";
 
+import { Profile } from "./Profile";
 import { useState } from "react";
 import { configured } from "@/lib/supabase";
 import { useApi } from "./api";
@@ -146,7 +147,7 @@ export function MemberProfile({ id }: { id: string }) {
 }
 
 const TABS: { id: string; label: string; hint: string; icon: IconName }[] = [
-  { id: "profil", label: "Mon compte", hint: "Qui utilise la page", icon: "user" },
+  { id: "profil", label: "Mon profil", hint: "Infos, page, mot de passe", icon: "user" },
   { id: "espace", label: "Espace", hint: "Nom affiché", icon: "home" },
   { id: "etapes", label: "Étapes", hint: "Noms des colonnes", icon: "board" },
   { id: "apparence", label: "Apparence", hint: "Thème et densité", icon: "moon" },
@@ -160,7 +161,7 @@ export function exportJson(data: unknown, name: string) {
 }
 
 export function Settings({ tab }: { tab: string }) {
-  const { state, update, go, toast, toggleTheme, signOut } = useApi();
+  const { state, update, go, toast, toggleTheme } = useApi();
   const prefs = state.settings;
   const current = TABS.find((t) => t.id === tab) ?? TABS[0];
   const [confirming, setConfirming] = useState(false);
@@ -203,18 +204,6 @@ export function Settings({ tab }: { tab: string }) {
             <h2>{current.label}</h2>
           </header>
 
-          {current.id === "profil" && configured && (
-            <>
-              <div className="a-row">
-                <Avatar id={prefs.me} />
-                <strong>{MEMBERS.find((m) => m.id === prefs.me)?.name}</strong>
-              </div>
-              <button type="button" className="a-btn a-btn--ghost" onClick={signOut}>
-                Se déconnecter
-              </button>
-            </>
-          )}
-
           {current.id === "profil" && !configured && (
             <fieldset className="a-people">
               <legend>Qui utilise cette page ?</legend>
@@ -230,6 +219,8 @@ export function Settings({ tab }: { tab: string }) {
               ))}
             </fieldset>
           )}
+
+          {current.id === "profil" && <Profile />}
 
           {current.id === "espace" && (
             <label className="a-field">

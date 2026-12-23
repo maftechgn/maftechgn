@@ -1,6 +1,6 @@
 # Backend
 
-Supabase (projet `maf-tech`, Paris) : base PostgreSQL, connexion Google, temps réel. Pas de serveur à part : la page
+Supabase (projet `maf-tech`, Paris) : base PostgreSQL, connexion par e-mail et mot de passe ou Google, temps réel. Pas de serveur à part : la page
 `/admin` parle à la base, qui vérifie les droits (RLS) à chaque requête.
 
 ```
@@ -22,13 +22,17 @@ Sur <https://console.cloud.google.com> : créer un projet « MAF TECH », config
 
 ### 2. Supabase (tableau de bord du projet)
 
-- Authentication, Sign In / Providers : activer **Google** (coller l'identifiant et le secret), désactiver **Email**.
+- Authentication, Sign In / Providers : activer **Google** (coller l'identifiant et le secret) et laisser **Email** activé ;
+  une fois les trois comptes créés, désactiver « Allow new users to sign up ».
+- Authentication, Users, Add user : créer les trois comptes avec « Auto Confirm User ». Le mot de passe initial se
+  choisit là, jamais dans le dépôt ; chacun le change dans `/admin`, « Mon profil ».
 - Authentication, URL Configuration : Site URL `https://maftechgn.vercel.app` ; Redirect URLs
   `https://maftechgn.vercel.app/admin` et, pour le développement, `http://localhost:3000/admin`.
 
 ### 3. Vercel (projet `maftechgn`, Settings, Environment Variables)
 
-Ajouter `NEXT_PUBLIC_SUPABASE_URL` et `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (valeurs dans Supabase, Project
+Ajouter `ADMIN_EMAILS` (les trois adresses, séparées par des virgules), `NEXT_PUBLIC_SUPABASE_URL` et
+`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (valeurs dans Supabase, Project
 Settings, API Keys), puis redéployer. Ne jamais utiliser la clé `secret` ou `service_role` ici.
 
 ### 4. Première connexion
@@ -43,7 +47,8 @@ Les adresses sont dans la table `private.admins`, jamais dans le dépôt. Pour e
 insert into private.admins (email, member_id) values ('adresse@gmail.com', 'identifiant-du-membre');
 ```
 
-Retirer la ligne coupe l'accès immédiatement.
+Retirer la ligne coupe l'accès immédiatement. Ajouter aussi l'adresse à `ADMIN_EMAILS`, qui sert à la première
+étape de la connexion.
 
 ## Développement
 

@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { useState, type FormEvent } from "react";
+import { isMemberEmail } from "@/app/admin/actions";
 import { Mark } from "@/components/ui";
 import { useApi } from "./api";
 import type { Status } from "./store";
@@ -8,14 +10,24 @@ import { MEMBERS, STAGES } from "./data";
 import { Avatar, Icon, Ring, at } from "./ui";
 
 const MESSAGES: Record<Exclude<Status, "loading" | "ready">, [string, string]> = {
-  signedout: ["Administration", "Réservée à l'équipe MAF TECH. Connectez-vous avec votre adresse Google."],
+  signedout: ["Administration", "Réservée à l'équipe MAF TECH. Connectez-vous pour continuer."],
   forbidden: ["Accès refusé", "Cette adresse n'est pas celle d'un administrateur."],
   unconfigured: ["Administration fermée", "La connexion n'est pas encore configurée sur ce serveur."],
   error: ["Connexion impossible", "La base ne répond pas. Réessayez dans un instant."],
 };
 
 /** Écran d'entrée quand la base est branchée. */
-export function Gate({ status, signIn, signOut }: { status: Status; signIn: () => void; signOut: () => void }) {
+export function Gate({
+  status,
+  signIn,
+  signInPassword,
+  signOut,
+}: {
+  status: Status;
+  signIn: () => void;
+  signInPassword: (email: string, password: string) => Promise<string>;
+  signOut: () => void;
+}) {
   if (status === "loading" || status === "ready") return <div className="adm adm--loading" aria-busy="true" />;
   const [title, text] = MESSAGES[status];
   return (
@@ -27,9 +39,13 @@ export function Gate({ status, signIn, signOut }: { status: Status; signIn: () =
         <h1>{title}</h1>
         <p className="a-muted">{text}</p>
         {status === "signedout" && (
-          <button type="button" className="a-btn" onClick={signIn}>
-            Se connecter avec Google
-          </button>
+          <>
+            <EmailLogin signInPassword={signInPassword} />
+            <p className="a-gate__or">ou</p>
+            <button type="button" className="a-btn a-btn--ghost" onClick={signIn}>
+              Se connecter avec Google
+            </button>
+          </>
         )}
         {status === "error" && (
           <button type="button" className="a-btn" onClick={() => location.reload()}>
@@ -46,6 +62,91 @@ export function Gate({ status, signIn, signOut }: { status: Status; signIn: () =
         </Link>
       </div>
     </div>
+  );
+}
+
+/** Deux temps : l'adresse d'abord, puis le mot de passe. */
+function EmailLogin({ signInPassword }: { signInPassword: (email: string, password: string) => Promise<string> }) {
+  const [email, setEmail] = useState("");
+  const [known, setKnown] = useState(false);
+  const [password, setPassword] = useState("");
+  const [visible, setVisible] = useState(false);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    const address = email.trim().toLowerCase();
+    if (!/^\S+@\S+\.\S+$/.test(address)) return setError("Écrivez une adresse e-mail complète.");
+    if (known && !password) return setError("Écrivez votre mot de passe.");
+    setBusy(true);
+    setError("");
+    try {
+      if (known) setError(await signInPassword(address, password));
+      else if (await isMemberEmail(address)) setKnown(true);
+      else setError("Cette adresse n'est pas celle d'un membre.");
+    } catch {
+      setError("Connexion impossible. Réessayez dans un instant.");
+    }
+    setBusy(false);
+  };
+
+  return (
+    <form className="a-gate__form" onSubmit={submit} noValidate>
+      <label className="a-field">
+        Adresse e-mail
+        <input
+          className="a-input"
+          type="email"
+          name="email"
+          autoComplete="username"
+          autoFocus
+          value={email}
+          readOnly={known}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+      </label>
+      {known && (
+        <>
+          <label className="a-field">
+            Mot de passe
+            <input
+              className="a-input"
+              type={visible ? "text" : "password"}
+              name="password"
+              autoComplete="current-password"
+              autoFocus
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+          </label>
+          <button type="button" className="a-link" aria-pressed={visible} onClick={() => setVisible(!visible)}>
+            {visible ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+          </button>
+        </>
+      )}
+      {error && (
+        <p className="a-error" role="alert">
+          {error}
+        </p>
+      )}
+      <button type="submit" className="a-btn" disabled={busy}>
+        {known ? "Se connecter" : "Continuer"}
+      </button>
+      {known && (
+        <button
+          type="button"
+          className="a-link"
+          onClick={() => {
+            setKnown(false);
+            setPassword("");
+            setError("");
+          }}
+        >
+          Changer d'adresse
+        </button>
+      )}
+    </form>
   );
 }
 

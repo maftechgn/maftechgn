@@ -24,6 +24,7 @@ export type Api = {
   slot: HTMLElement | null;
   /** Publie le contenu : envoie les changements puis reconstruit le site. */
   publish: () => Promise<boolean>;
+  changePassword: (current: string, next: string) => Promise<string>;
   signOut: () => void;
 };
 
