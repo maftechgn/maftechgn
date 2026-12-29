@@ -112,7 +112,7 @@ function Password() {
   return (
     <form className="a-profileform" onSubmit={save} noValidate>
       <h3>Mot de passe</h3>
-      <p className="a-muted">Si vous utilisez encore le mot de passe par défaut, remplacez-le : il est commun aux trois comptes.</p>
+      <p className="a-muted">Si vous utilisez encore le mot de passe reçu à la création du compte, remplacez-le.</p>
       <label className="a-field">
         Mot de passe actuel
         <input className="a-input" type="password" name="current" autoComplete="current-password" />

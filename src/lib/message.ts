@@ -22,6 +22,13 @@ export function mailtoUrl(email: string, subject: string, body: string): string 
   return `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 
+/** Un moyen de répondre : une adresse e-mail, ou un numéro d'au moins 8 chiffres. */
+export function isContact(value: string): boolean {
+  const v = value.trim();
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return true;
+  return /^\+?[\d\s().-]+$/.test(v) && v.replace(/\D/g, "").length >= 8;
+}
+
 /** Relit un message préparé par `buildProblemMessage` ; `null` si ce n'en est pas un. */
 export function parseProblemMessage(text: string): Problem | null {
   const clean = text.replace(/\r/g, "");

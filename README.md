@@ -18,6 +18,12 @@ problème précis de la vie de tous les jours, puis nous construisons vite une s
 | **L'équipe** | **Proposer un problème** |
 | ![Les trois membres](docs/captures/equipe.jpg) | ![Formulaire pour raconter un problème](docs/captures/proposer.jpg) |
 
+| **Contact** | **Confidentialité** |
+| --- | --- |
+| ![Page de contact et son formulaire](docs/captures/contact.jpg) | ![Politique de confidentialité](docs/captures/confidentialite.jpg) |
+| **Page introuvable** | |
+| ![Page 404](docs/captures/404.jpg) | |
+
 <p align="center">
   <img src="docs/captures/mobile-accueil.jpg" alt="Accueil sur téléphone" width="260">
   <img src="docs/captures/mobile-proposer.jpg" alt="Formulaire sur téléphone" width="260">
@@ -31,6 +37,16 @@ problème précis de la vie de tous les jours, puis nous construisons vite une s
 | Pulse Guinée | Gérer un hôpital, un centre de santé ou une clinique | Adaptation en cours |
 
 Services : développement web, développement mobile, maintenance informatique, design et infographie.
+
+## Sécurité et qualité
+
+- Aucune clé secrète dans le code : les réglages passent par des variables d'environnement, et les fichiers `.env*` sont
+  ignorés par Git (sauf `.env.example`, sans valeur).
+- Les droits sont vérifiés par la base (RLS) ; l'administration est réservée aux membres, avec session limitée.
+- Formulaires vérifiés côté serveur, limités contre le spam ; en-têtes de sécurité et CORS restreint.
+- Plan du site, `robots.txt`, `security.txt`, mesure d'audience sans cookie, sauvegarde chiffrée de la base.
+
+Signaler une faille : maftechgn@gmail.com.
 
 ## Lancer le site
 
@@ -49,7 +65,7 @@ Puis ouvrir <http://localhost:3231>. Aucune variable d'environnement n'est néce
 | --- | --- |
 | `npm run dev` | serveur de développement |
 | `npm run build` puis `npm start` | version de production |
-| `npm test` | tests du message envoyé par le formulaire |
+| `npm test` | tests des formulaires, de l'administration et de la session |
 
 Chaque envoi sur la branche `main` republie le site sur Vercel.
 

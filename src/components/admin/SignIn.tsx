@@ -11,6 +11,7 @@ import { Avatar, Icon, Ring, at } from "./ui";
 
 const MESSAGES: Record<Exclude<Status, "loading" | "ready">, [string, string]> = {
   signedout: ["Administration", ""],
+  recovery: ["Nouveau mot de passe", "Au moins 10 caractères."],
   forbidden: ["Accès refusé", "Cette adresse n'est pas celle d'un administrateur."],
   unconfigured: ["Administration fermée", "La connexion n'est pas encore configurée sur ce serveur."],
   error: ["Connexion impossible", "La base ne répond pas. Réessayez dans un instant."],
@@ -21,13 +22,18 @@ export function Gate({
   status,
   signIn,
   signInPassword,
+  requestReset,
+  resetPassword,
   signOut,
 }: {
   status: Status;
   signIn: () => void;
   signInPassword: (email: string, password: string) => Promise<string>;
+  requestReset: (email: string) => Promise<string>;
+  resetPassword: (next: string) => Promise<string>;
   signOut: () => void;
 }) {
+  const [changed, setChanged] = useState(false);
   if (status === "loading" || status === "ready") return <div className="adm adm--loading" aria-busy="true" />;
   const [title, text] = MESSAGES[status];
   return (
@@ -38,9 +44,11 @@ export function Gate({
         </p>
         <h1>{title}</h1>
         {text && <p className="a-muted">{text}</p>}
+        {status === "recovery" && <NewPassword resetPassword={resetPassword} done={() => setChanged(true)} />}
         {status === "signedout" && (
           <>
-            <EmailLogin signInPassword={signInPassword} />
+            {changed && <p role="status">Mot de passe changé. Connectez-vous avec le nouveau.</p>}
+            <EmailLogin signInPassword={signInPassword} requestReset={requestReset} />
             <p className="a-gate__or">ou</p>
             <button type="button" className="a-btn a-btn--ghost" onClick={signIn}>
               Se connecter avec Google
@@ -66,7 +74,14 @@ export function Gate({
 }
 
 /** Deux temps : l'adresse d'abord, puis le mot de passe. */
-function EmailLogin({ signInPassword }: { signInPassword: (email: string, password: string) => Promise<string> }) {
+function EmailLogin({
+  signInPassword,
+  requestReset,
+}: {
+  signInPassword: (email: string, password: string) => Promise<string>;
+  requestReset: (email: string) => Promise<string>;
+}) {
+  const [sent, setSent] = useState(false);
   const [email, setEmail] = useState("");
   const [known, setKnown] = useState(false);
   const [password, setPassword] = useState("");
@@ -83,8 +98,11 @@ function EmailLogin({ signInPassword }: { signInPassword: (email: string, passwo
     setError("");
     try {
       if (known) setError(await signInPassword(address, password));
-      else if (await isMemberEmail(address)) setKnown(true);
-      else setError("Adresse invalide");
+      else {
+        const answer = await isMemberEmail(address);
+        if (answer === "member") setKnown(true);
+        else setError(answer === "wait" ? "Trop d'essais. Réessayez dans dix minutes." : "Adresse invalide");
+      }
     } catch {
       setError("Connexion impossible. Réessayez dans un instant.");
     }
@@ -130,6 +148,11 @@ function EmailLogin({ signInPassword }: { signInPassword: (email: string, passwo
           {error}
         </p>
       )}
+      {sent && (
+        <p className="a-muted" role="status">
+          Un lien vient de vous être envoyé. Ouvrez-le dans ce même navigateur.
+        </p>
+      )}
       <button type="submit" className="a-btn" disabled={busy}>
         {known ? "Se connecter" : "Continuer"}
       </button>
@@ -139,6 +162,7 @@ function EmailLogin({ signInPassword }: { signInPassword: (email: string, passwo
           className="a-link"
           onClick={() => {
             setKnown(false);
+            setSent(false);
             setPassword("");
             setError("");
           }}
@@ -146,6 +170,64 @@ function EmailLogin({ signInPassword }: { signInPassword: (email: string, passwo
           Changer d'adresse
         </button>
       )}
+      {known && (
+        <button
+          type="button"
+          className="a-link"
+          disabled={busy}
+          onClick={async () => {
+            setBusy(true);
+            setError("");
+            setSent(false);
+            const message = await requestReset(email.trim().toLowerCase());
+            setError(message);
+            setSent(!message);
+            setBusy(false);
+          }}
+        >
+          Mot de passe oublié ?
+        </button>
+      )}
+    </form>
+  );
+}
+
+/** Après le lien reçu par e-mail. */
+function NewPassword({ resetPassword, done }: { resetPassword: (next: string) => Promise<string>; done: () => void }) {
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const data = new FormData(e.currentTarget);
+    const next = String(data.get("next"));
+    if (next.length < 10) return setError("Au moins 10 caractères.");
+    if (next !== String(data.get("again"))) return setError("Les deux mots de passe sont différents.");
+    setBusy(true);
+    const message = await resetPassword(next);
+    if (!message) done();
+    setError(message);
+    setBusy(false);
+  };
+
+  return (
+    <form className="a-gate__form" onSubmit={submit} noValidate>
+      <label className="a-field">
+        Nouveau mot de passe
+        <input className="a-input" type="password" name="next" autoComplete="new-password" autoFocus />
+      </label>
+      <label className="a-field">
+        Le même, une seconde fois
+        <input className="a-input" type="password" name="again" autoComplete="new-password" />
+      </label>
+      {error && (
+        <p className="a-error" role="alert">
+          {error}
+        </p>
+      )}
+      <button type="submit" className="a-btn" disabled={busy}>
+        Enregistrer
+      </button>
     </form>
   );
 }

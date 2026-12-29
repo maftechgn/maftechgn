@@ -111,5 +111,10 @@ test("publication refusée si un champ manque ou si un lien est douteux", () => 
   assert.match(problemWith("solution", fromForm("solution", { name: "X" })), /À remplir/);
   const service = fromForm("service", { name: "X", text: "Y", done: "Piège | javascript:alert(1)" });
   assert.match(problemWith("service", service), /adresse/);
+  const solution = (url: string) => fromForm("solution", { name: "X", status: "Y", summary: "Z", problem: "P", note: "N", url });
+  assert.equal(problemWith("solution", solution("")), "");
+  assert.ok(!("url" in solution("")));
+  assert.equal(problemWith("solution", solution("https://exemple.gn")), "");
+  assert.match(problemWith("solution", solution("javascript:alert(1)")), /https/);
   assert.equal(slugify("Pulse Guinée !"), "pulse-guinee");
 });

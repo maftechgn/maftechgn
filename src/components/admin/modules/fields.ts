@@ -8,6 +8,8 @@ export type Field = {
   /** colonnes d'une ligne « a | b » */
   columns?: string[];
   hint?: string;
+  /** peut rester vide, et n'est alors pas enregistré */
+  optional?: boolean;
 };
 
 export const FIELDS: Record<ContentKind, Field[]> = {
@@ -18,6 +20,7 @@ export const FIELDS: Record<ContentKind, Field[]> = {
     { name: "problem", label: "Le problème", type: "long" },
     { name: "features", label: "Fonctions", type: "lines", hint: "Une fonction par ligne." },
     { name: "note", label: "Où nous en sommes", type: "long" },
+    { name: "url", label: "Adresse du site du projet", optional: true, hint: "Commence par https://. Vide : aucun lien sur la page." },
   ],
   service: [
     { name: "name", label: "Nom" },
@@ -73,6 +76,7 @@ export function fromForm(kind: ContentKind, texts: Record<string, string>): Data
   const profile: Data = {};
   for (const field of FIELDS[kind]) {
     const value = parse(texts[field.name] ?? "", field);
+    if (field.optional && !value) continue;
     if (field.name.startsWith("profile.")) profile[field.name.slice(8)] = value;
     else out[field.name] = value;
   }
@@ -83,8 +87,9 @@ export function fromForm(kind: ContentKind, texts: Record<string, string>): Data
 
 /** Ce qui empêche de publier, ou une chaîne vide. */
 export function problemWith(kind: ContentKind, data: Data): string {
-  const missing = FIELDS[kind].find((f) => !f.name.startsWith("profile.") && f.type !== "lines" && !data[f.name]);
+  const missing = FIELDS[kind].find((f) => !f.name.startsWith("profile.") && !f.optional && f.type !== "lines" && !data[f.name]);
   if (missing) return `À remplir : ${missing.label}.`;
+  if (data.url && !/^https:\/\/[^\s/]+\.[^\s]+$/.test(String(data.url))) return "L'adresse du site doit commencer par https://";
   const profile = data.profile as Data | undefined;
   if (profile?.portfolio && !/^https:\/\//.test(String(profile.portfolio))) return "Le portfolio doit commencer par https://";
   const done = (data.done ?? []) as { href: string }[];

@@ -26,13 +26,14 @@ docs/                   cette documentation et les captures
 | `/equipe/[slug]` | Le profil de chaque membre (contenu dans `team`) |
 | `/proposer` | Raconter un problème |
 | `/contact` | E-mail et WhatsApp |
-| `/mentions-legales`, `/confidentialite` | Informations légales |
+| `/mentions-legales`, `/confidentialite`, `/conditions` | Informations légales et cookies |
+| `/sitemap.xml`, `/robots.txt`, `/.well-known/security.txt` | Pour les moteurs et les signalements |
 | `/admin` | Administration de l'équipe (lien dans le pied de page) |
 
 ## Page d'administration
 
 `/admin` sert au suivi de l'équipe : projets et jalons, tâches, activités à mener, idées, problèmes, journal,
-contenu du site, équipe. Elle est réservée aux administrateurs connectés avec Google.
+contenu du site, équipe. Elle est réservée aux administrateurs, connectés par mot de passe ou avec Google.
 
 ## Modifier le contenu
 
@@ -67,6 +68,11 @@ WhatsApp, Facebook et les autres gardent l'aperçu en mémoire : un changement p
 
 « Envoyer à l'équipe » enregistre le problème dans la base. WhatsApp et l'e-mail préparent un message que le visiteur
 envoie lui-même.
+
+## Sécurité et audience
+
+En-têtes et CORS dans `next.config.ts` ; règles de la base dans `supabase/migrations/` ; réglages à faire à la main
+dans [backend.md](backend.md). La mesure d'audience est dans `src/components/Audience.tsx`.
 
 ## Mise en ligne
 

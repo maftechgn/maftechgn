@@ -50,6 +50,12 @@ export async function Footer() {
           <Link href="/confidentialite">Confidentialité</Link>
         </li>
         <li>
+          <Link href="/conditions">Conditions</Link>
+        </li>
+        <li>
+          <Link href="/confidentialite#cookies">Cookies</Link>
+        </li>
+        <li>
           <Link href="/admin">Administration</Link>
         </li>
       </ul>

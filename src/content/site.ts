@@ -25,6 +25,8 @@ export type Product = {
   problem: string;
   features: string[];
   note: string;
+  /** adresse du site du projet, si elle existe */
+  url?: string;
 };
 
 export const products: Product[] = [

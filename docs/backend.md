@@ -52,6 +52,52 @@ rien : un élément supprimé garde `deleted_at` et `deleted_by`, remplis par la
 
 Pour effacer réellement une donnée (demande d'une personne au titre de la page Confidentialité), passer par l'éditeur SQL.
 
+## Sécurité (migration 0004)
+
+Exécuter une fois `supabase/migrations/0004_securite.sql` dans l'éditeur SQL, **avant** de publier le code qui va avec
+(la page Confidentialité la décrit). Elle ferme les inscriptions (seules les adresses de `private.admins` peuvent avoir un compte), ferme la session côté
+base après 10 minutes sans activité ou 12 heures, limite les formulaires publics à
+8 envois par heure et par visiteur, refuse les envois venus d'un autre site et borne les longueurs. La page ferme la session au même moment.
+
+À régler dans le tableau de bord Supabase : désactiver « Allow new users to sign up » ; Authentication, Rate Limits,
+garder des limites basses ; activer « Leaked password protection » si l'offre le permet. Changer le mot de passe initial
+de chaque compte.
+
+Le domaine autorisé est écrit dans `next.config.ts` et dans la migration 0004 : les modifier tous les deux avec le nom
+de domaine.
+
+## Mot de passe oublié
+
+`/admin`, adresse e-mail, « Continuer », « Mot de passe oublié ? ». Le lien s'ouvre dans le navigateur qui l'a
+demandé. Le service d'e-mail par défaut de Supabase n'écrit qu'aux membres de l'organisation Supabase, et peu de fois
+par heure : pour les trois comptes, régler un SMTP (Authentication, Emails, SMTP Settings), par exemple le Gmail de
+l'équipe avec un « mot de passe d'application » (`smtp.gmail.com`, port 465). Vérifier aussi que
+`https://maftechgn.vercel.app/admin` est dans Authentication, URL Configuration, Redirect URLs.
+
+## Sauvegarde automatique
+
+`.github/workflows/sauvegarde.yml` copie la base chaque nuit, chiffrée, et la garde 90 jours dans l'onglet Actions.
+Créer deux secrets du dépôt : `SUPABASE_DB_URL` (Supabase, Connect, « Session pooler », avec le mot de passe de la
+base) et `BACKUP_PASSPHRASE` (longue, conservée aussi hors de GitHub). GitHub suspend les tâches planifiées d'un dépôt
+public sans activité pendant 60 jours.
+
+Restaurer : télécharger l'artefact, puis
+
+```bash
+gpg --decrypt base.dump.gpg > base.dump
+pg_restore --list base.dump
+pg_restore --data-only --dbname "$SUPABASE_DB_URL" base.dump   # sur une base vide, migrations déjà passées
+```
+
+## Mesure d'audience
+
+Vercel, projet `maftechgn`, onglet Analytics : cliquer sur « Enable ». Sans cookie ; `/admin` n'est pas compté.
+
+## Base de test
+
+Il n'y en a pas : `.env.local` vise la base réelle. Pour travailler sans la toucher, retirer `.env.local` (démonstration
+dans le navigateur). Avant d'essayer une migration, un second projet Supabase gratuit suffit.
+
 ## Administrateurs
 
 Les adresses sont dans la table `private.admins`, jamais dans le dépôt. Pour en ajouter une, dans l'éditeur SQL :
@@ -72,7 +118,7 @@ navigateur. Ne pas lancer `npm run build` pendant qu'un `npm start` tourne : ses
 ## À savoir
 
 - Un projet Supabase gratuit se met en pause après une période sans activité ; le site public continue alors
-  d'afficher le contenu du code. Pas de sauvegarde automatique : Réglages, Données, « Télécharger une copie ».
+  d'afficher le contenu du code. La sauvegarde nocturne est décrite plus haut ; Réglages, Données, « Télécharger une copie » reste disponible.
 - Le formulaire public est limité à 20 messages par heure et 100 par jour. Un abus pourrait le saturer ;
   WhatsApp et l'e-mail restent disponibles.
 - Deux personnes qui modifient le même champ au même moment : la dernière écriture l'emporte.

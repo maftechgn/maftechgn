@@ -33,7 +33,8 @@ export function AdminApp() {
     setToasts((list) => [...list.slice(-2), { id, text, undo }]);
     setTimeout(() => setToasts((list) => list.filter((t) => t.id !== id)), 5000);
   }, []);
-  const { state, status, update, signIn, signInPassword, changePassword, signOut, publish } = useStore(toast);
+  const { state, status, update, signIn, signInPassword, requestReset, resetPassword, changePassword, signOut, publish } =
+    useStore(toast);
 
   useEffect(() => {
     const onHash = () => {
@@ -80,7 +81,9 @@ export function AdminApp() {
     location.hash = `/${to}`;
   }, []);
 
-  if (!state) return <Gate status={status} signIn={signIn} signInPassword={signInPassword} signOut={signOut} />;
+  if (!state) return (
+    <Gate {...{ status, signIn, signInPassword, requestReset, resetPassword, signOut }} />
+  );
 
   const { settings } = state;
 

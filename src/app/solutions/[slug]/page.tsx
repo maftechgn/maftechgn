@@ -56,6 +56,11 @@ export default async function Solution({ params }: Props) {
           . <Link href="/services">Voir les services</Link>
         </p>
         <div className="actions half" style={{ marginTop: 32 }}>
+          {p.url && (
+            <a href={p.url} className="action" target="_blank" rel="noopener noreferrer">
+              Voir le site de {p.name}
+            </a>
+          )}
           <Link href="/contact" className="action">
             Demander une présentation
           </Link>

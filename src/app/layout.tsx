@@ -5,6 +5,7 @@ import { Intro } from "@/components/Intro";
 import { Footer } from "@/components/Footer";
 import { Effects } from "@/components/Effects";
 import { SiteShell } from "@/components/SiteShell";
+import { Audience } from "@/components/Audience";
 import { site } from "@/content/site";
 import "./globals.css";
 
@@ -51,6 +52,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           {children}
         </SiteShell>
+        {/* Le script de mesure n'existe que sur Vercel. */}
+        {process.env.VERCEL && <Audience />}
       </body>
     </html>
   );

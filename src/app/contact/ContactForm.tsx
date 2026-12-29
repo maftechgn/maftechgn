@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { isContact } from "@/lib/message";
 import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/supabase";
 import styles from "../proposer/form.module.css";
 
@@ -19,7 +20,8 @@ export function ContactForm() {
     const data = new FormData(form);
     const get = (k: string) => String(data.get(k) ?? "").trim();
 
-    const missing = Object.fromEntries(Object.entries(required).filter(([k]) => !get(k)));
+    const missing: Record<string, string> = Object.fromEntries(Object.entries(required).filter(([k]) => !get(k)));
+    if (get("contact") && !isContact(get("contact"))) missing.contact = "Écrivez un e-mail complet ou un numéro de téléphone.";
     setErrors(missing);
     const first = Object.keys(missing)[0];
     if (first) return (form.elements.namedItem(first) as HTMLElement).focus();
