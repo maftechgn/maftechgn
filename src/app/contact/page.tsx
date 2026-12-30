@@ -5,6 +5,7 @@ import { site } from "@/content/site";
 import { configured } from "@/lib/supabase";
 import { ContactForm } from "./ContactForm";
 import { whatsappUrl } from "@/lib/message";
+import styles from "./contact.module.css";
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -19,8 +20,15 @@ export default function Contact() {
 
   return (
     <>
-      <PageHead label="Contact" title="Parlons de votre besoin" intro={`Nous sommes à ${site.city}.`} />
+      <PageHead label="Contact" title="Parlons de votre besoin" intro="Une question, un projet ou simplement une idée ? Racontez-nous, nous vous écoutons." />
       <div className="wrap section">
+        <div className={styles.aside} aria-hidden="true">
+          <svg className={styles.logo} viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round">
+            <path pathLength={1} d="M4 10c16 0 16 14 30 14" />
+            <path pathLength={1} d="M4 24h40" />
+            <path pathLength={1} d="M4 38c16 0 16-14 30-14" />
+          </svg>
+        </div>
         <ul className="rows half">
           {ways.map((w, i) => (
             <li key={w.name} data-reveal="up" style={delay(i * 100)}>
@@ -35,9 +43,13 @@ export default function Contact() {
           ))}
         </ul>
         {configured && (
-          <div style={{ marginTop: 64 }}>
+          <section className={`half ${styles.formBlock}`} aria-labelledby="form-title">
+            <h2 id="form-title" className="headline">
+              Écrivez-nous
+            </h2>
+            <p className="muted">Laissez votre message ici, l'équipe vous répondra.</p>
             <ContactForm />
-          </div>
+          </section>
         )}
         <div className="half" style={{ marginTop: 48 }}>
           <Link href="/proposer" className="action">

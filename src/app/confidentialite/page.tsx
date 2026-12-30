@@ -27,7 +27,8 @@ export default function Privacy() {
           <p>
             « Envoyer à l'équipe », sur la page Proposer : le problème, le secteur, le lieu et, si vous le donnez, votre
             prénom. Le formulaire de la page Contact : votre message, le téléphone ou l'e-mail que vous laissez et, si
-            vous le donnez, votre nom. N'y mettez pas d'information sensible (santé, papiers d'identité, argent).
+            vous le donnez, votre nom. Le message de la page Contact est aussi envoyé par e-mail (Gmail, de Google) à
+            l'équipe, et un accusé de réception part à l'adresse que vous laissez. N'y mettez pas d'information sensible (santé, papiers d'identité, argent).
           </p>
           <p>
             Ces informations servent seulement à étudier le problème et à vous répondre, parce que vous nous les envoyez

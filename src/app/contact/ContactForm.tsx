@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { isContact } from "@/lib/message";
 import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/supabase";
 import styles from "../proposer/form.module.css";
+import { mailContact } from "./actions";
 
 const required = {
   contact: "Laissez un téléphone ou un e-mail pour la réponse.",
@@ -34,6 +35,8 @@ export function ContactForm() {
         body: JSON.stringify({ p_name: get("name"), p_contact: get("contact"), p_message: get("message"), p_trap: get("website") }),
       });
       if (!res.ok) throw new Error();
+      // Le message est déjà enregistré : un e-mail manqué ne doit pas faire croire à un échec.
+      if (!get("website")) void mailContact({ name: get("name"), contact: get("contact"), message: get("message") }).catch(() => {});
       form.reset();
       setSent("done");
     } catch {
@@ -83,7 +86,7 @@ export function ContactForm() {
           {sent === "sending" ? "Envoi…" : "Envoyer"}
         </button>
       </div>
-      <p className="muted">Votre message est enregistré pour que l'équipe vous réponde.</p>
+      <p className="muted">Votre message est enregistré pour que l'équipe vous réponde. Si vous laissez un e-mail, vous recevez un accusé de réception.</p>
 
       <div role="status">
         {sent === "done" && <p className={styles.ready}>Merci, votre message nous est parvenu.</p>}

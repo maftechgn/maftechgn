@@ -44,6 +44,14 @@ Ouvrir `/admin`, se connecter, puis « Site public », « Importer le contenu ac
 Exécuter une fois `supabase/migrations/0002_messages.sql` dans l'éditeur SQL de Supabase. Sans elle, le formulaire de la
 page Contact répond que l'envoi n'a pas abouti et le module « Messages » reste vide.
 
+Chaque message accepté part aussi par e-mail à l'équipe, et un accusé de réception est envoyé au visiteur qui a laissé
+une adresse. Il faut pour cela, dans Vercel puis un nouveau déploiement :
+
+- `SMTP_PASSWORD` : un « mot de passe d'application » Google du compte expéditeur (validation en deux étapes requise) ;
+- `SMTP_USER` : ce compte, seulement s'il diffère de l'adresse de contact du site.
+
+Sans `SMTP_PASSWORD`, rien n'est envoyé et le formulaire fonctionne comme avant.
+
 ## Corbeille
 
 Exécuter une fois `supabase/migrations/0003_corbeille.sql`, avant de publier le code qui va avec. La page n'efface plus
