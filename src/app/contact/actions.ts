@@ -23,7 +23,7 @@ export async function mailContact(input: ContactInput): Promise<void> {
 
   const user = process.env.SMTP_USER || site.email;
   const transport = createTransport({ host: "smtp.gmail.com", port: 465, secure: true, auth: { user, pass } });
-  const mails = contactMails({ name, contact, message }, site.email);
+  const mails = contactMails({ name, contact, message }, site);
   // Un seul accusé par adresse et par heure.
   const visitor = mails.visitor && !tooMany(`to:${mails.visitor.to.toLowerCase()}`, 1, HOUR) ? mails.visitor : null;
 
